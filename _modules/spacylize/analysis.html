@@ -88,7 +88,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/validator.html">Data Validation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/validator.html#spacylize.validator.clean_dataset"><code class="docutils literal notranslate"><span class="pre">clean_dataset()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator"><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.dataset_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.dataset_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.output_folder"><code class="docutils literal notranslate"><span class="pre">DataValidator.output_folder</span></code></a></li>
@@ -99,6 +98,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.html_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.html_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.__init__"><code class="docutils literal notranslate"><span class="pre">DataValidator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.run"><code class="docutils literal notranslate"><span class="pre">DataValidator.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/cleaner.html">Dataset Cleaning</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner"><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.removed"><code class="docutils literal notranslate"><span class="pre">DataCleaner.removed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.total"><code class="docutils literal notranslate"><span class="pre">DataCleaner.total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.__init__"><code class="docutils literal notranslate"><span class="pre">DataCleaner.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.run"><code class="docutils literal notranslate"><span class="pre">DataCleaner.run()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -316,11 +325,14 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">pairwise</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">spacy.tokens</span><span class="w"> </span><span class="kn">import</span> <span class="n">Doc</span>
 
 
 <div class="viewcode-block" id="diversity">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.diversity">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">diversity</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">diversity</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Compute lexical diversity metrics.</span>
 
 <span class="sd">    Args:</span>
@@ -331,9 +343,9 @@
 <span class="sd">    &quot;&quot;&quot;</span>
     <span class="n">tokens</span> <span class="o">=</span> <span class="p">[[</span><span class="n">t</span><span class="o">.</span><span class="n">lower_</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">doc</span> <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">is_punct</span> <span class="ow">or</span> <span class="n">t</span><span class="o">.</span><span class="n">is_space</span><span class="p">)]</span> <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">]</span>
     <span class="n">unigrams</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">toks</span> <span class="ow">in</span> <span class="n">tokens</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">toks</span><span class="p">]</span>
-    <span class="n">bigrams</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="k">for</span> <span class="n">toks</span> <span class="ow">in</span> <span class="n">tokens</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">toks</span><span class="p">,</span> <span class="n">toks</span><span class="p">[</span><span class="mi">1</span><span class="p">:])]</span>
+    <span class="n">bigrams</span> <span class="o">=</span> <span class="p">[</span><span class="n">b</span> <span class="k">for</span> <span class="n">toks</span> <span class="ow">in</span> <span class="n">tokens</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">pairwise</span><span class="p">(</span><span class="n">toks</span><span class="p">)]</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">distinct</span><span class="p">(</span><span class="n">items</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">distinct</span><span class="p">(</span><span class="n">items</span><span class="p">:</span> <span class="nb">list</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
         <span class="k">return</span> <span class="nb">round</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">items</span><span class="p">))</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span> <span class="k">if</span> <span class="n">items</span> <span class="k">else</span> <span class="mi">0</span>
 
     <span class="n">openings</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="s2">&quot; &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">toks</span><span class="p">[:</span><span class="mi">3</span><span class="p">])</span> <span class="k">for</span> <span class="n">toks</span> <span class="ow">in</span> <span class="n">tokens</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">toks</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">)</span>
@@ -347,7 +359,7 @@
 
 <div class="viewcode-block" id="label_quality">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.label_quality">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">label_quality</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">label_quality</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Check label quality.</span>
 
 <span class="sd">    For NER: unique entity values per label and entity texts used with several</span>
@@ -367,8 +379,8 @@
             <span class="s2">&quot;multiple_categories&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="n">p</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">positives</span><span class="p">),</span>
         <span class="p">}</span>
 
-    <span class="n">values</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="n">Counter</span><span class="p">)</span>
-    <span class="n">labels_by_text</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">set</span><span class="p">)</span>
+    <span class="n">values</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Counter</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="n">Counter</span><span class="p">)</span>
+    <span class="n">labels_by_text</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">set</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">ent</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">ents</span><span class="p">:</span>
             <span class="n">text</span> <span class="o">=</span> <span class="n">ent</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
@@ -395,7 +407,7 @@
 
 <div class="viewcode-block" id="check_labels">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.check_labels">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">check_labels</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">labels</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_labels</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Compare the labels in the dataset with the configured labels.</span>
 
 <span class="sd">    Args:</span>
@@ -409,7 +421,7 @@
 <span class="sd">        that are not configured. A textcat label counts as used when it is a</span>
 <span class="sd">        positive category (score &gt; 0.5).</span>
 <span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">counts</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+    <span class="n">counts</span><span class="p">:</span> <span class="n">Counter</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">task</span> <span class="o">==</span> <span class="s2">&quot;textcat&quot;</span><span class="p">:</span>
             <span class="n">counts</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">label</span> <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">score</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">cats</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">score</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">)</span>
@@ -426,7 +438,7 @@
 
 <div class="viewcode-block" id="off_topic_ids">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.off_topic_ids">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">off_topic_ids</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">off_topic_ids</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Indices of documents with a topic score below 0.5, as stored by generate.</span>
 
 <span class="sd">    Args:</span>
@@ -443,7 +455,7 @@
 
 <div class="viewcode-block" id="duplicate_ids">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.duplicate_ids">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">duplicate_ids</span><span class="p">(</span><span class="n">texts</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">duplicate_ids</span><span class="p">(</span><span class="n">texts</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Indices of documents that repeat an earlier one.</span>
 
 <span class="sd">    Texts are compared after lower-casing and removing punctuation and extra</span>
@@ -467,7 +479,9 @@
 
 <div class="viewcode-block" id="find_issues">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.find_issues">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">find_issues</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="n">task</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">find_issues</span><span class="p">(</span>
+    <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Run the validator checks on each document.</span>
 
 <span class="sd">    Args:</span>

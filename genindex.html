@@ -88,7 +88,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/validator.html">Data Validation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="api/validator.html#spacylize.validator.clean_dataset"><code class="docutils literal notranslate"><span class="pre">clean_dataset()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator"><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.dataset_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.dataset_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.output_folder"><code class="docutils literal notranslate"><span class="pre">DataValidator.output_folder</span></code></a></li>
@@ -99,6 +98,16 @@
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.html_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.html_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.__init__"><code class="docutils literal notranslate"><span class="pre">DataValidator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.run"><code class="docutils literal notranslate"><span class="pre">DataValidator.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/cleaner.html">Dataset Cleaning</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/cleaner.html#spacylize.cleaner.DataCleaner"><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/cleaner.html#spacylize.cleaner.DataCleaner.removed"><code class="docutils literal notranslate"><span class="pre">DataCleaner.removed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/cleaner.html#spacylize.cleaner.DataCleaner.total"><code class="docutils literal notranslate"><span class="pre">DataCleaner.total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/cleaner.html#spacylize.cleaner.DataCleaner.__init__"><code class="docutils literal notranslate"><span class="pre">DataCleaner.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/cleaner.html#spacylize.cleaner.DataCleaner.run"><code class="docutils literal notranslate"><span class="pre">DataCleaner.run()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -336,9 +345,11 @@
 <h2 id="_">_</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.__init__">__init__() (spacylize.evaluator.ModelEvaluator method)</a>
+      <li><a href="api/cleaner.html#spacylize.cleaner.DataCleaner.__init__">__init__() (spacylize.cleaner.DataCleaner method)</a>
 
       <ul>
+        <li><a href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.__init__">(spacylize.evaluator.ModelEvaluator method)</a>
+</li>
         <li><a href="api/generator.html#spacylize.generator.DataGenerator.__init__">(spacylize.generator.DataGenerator method)</a>
 </li>
         <li><a href="api/llm.html#spacylize.llm.LLMClient.__init__">(spacylize.llm.LLMClient method)</a>
@@ -402,8 +413,6 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/validator.html#spacylize.validator.clean_dataset">clean_dataset() (in module spacylize.validator)</a>
-</li>
       <li><a href="api/prompt_config.html#id16">constraints (spacylize.prompt_config.NERStructuredConfig attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.NERStructuredConfig.constraints">[1]</a>
 
       <ul>
@@ -420,6 +429,8 @@
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/cleaner.html#spacylize.cleaner.DataCleaner">DataCleaner (class in spacylize.cleaner)</a>
+</li>
       <li><a href="api/generator.html#spacylize.generator.DataGenerator">DataGenerator (class in spacylize.generator)</a>
 </li>
       <li><a href="api/validator.html#spacylize.validator.DataValidator.dataset_path">dataset_path (spacylize.validator.DataValidator attribute)</a>
@@ -430,10 +441,10 @@
 </li>
       <li><a href="api/prompt_config.html#id19">description (spacylize.prompt_config.TextCatCategory attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.TextCatCategory.description">[1]</a>
 </li>
-      <li><a href="api/analysis.html#spacylize.analysis.diversity">diversity() (in module spacylize.analysis)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/analysis.html#spacylize.analysis.diversity">diversity() (in module spacylize.analysis)</a>
+</li>
       <li><a href="api/generator.html#spacylize.generator.DocumentBuilder">DocumentBuilder (class in spacylize.generator)</a>
 </li>
       <li><a href="api/prompt_config.html#id11">domain (spacylize.prompt_config.NERStructuredConfig attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.NERStructuredConfig.domain">[1]</a>
@@ -600,6 +611,8 @@
       <ul>
         <li><a href="api/analysis.html#module-spacylize.analysis">spacylize.analysis</a>
 </li>
+        <li><a href="api/cleaner.html#module-spacylize.cleaner">spacylize.cleaner</a>
+</li>
         <li><a href="api/cli.html#module-spacylize.cli">spacylize.cli</a>
 </li>
         <li><a href="api/dashboard.html#module-spacylize.dashboard">spacylize.dashboard</a>
@@ -685,13 +698,17 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/cleaner.html#spacylize.cleaner.DataCleaner.removed">removed (spacylize.cleaner.DataCleaner attribute)</a>
+</li>
       <li><a href="api/prompt_config.html#spacylize.prompt_config.render_prompt">render_prompt() (in module spacylize.prompt_config)</a>
 </li>
       <li><a href="api/prompt_config.html#id0">role (spacylize.prompt_config.PromptMessage attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.PromptMessage.role">[1]</a>
 </li>
-      <li><a href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.run">run() (spacylize.evaluator.ModelEvaluator method)</a>
+      <li><a href="api/cleaner.html#spacylize.cleaner.DataCleaner.run">run() (spacylize.cleaner.DataCleaner method)</a>
 
       <ul>
+        <li><a href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.run">(spacylize.evaluator.ModelEvaluator method)</a>
+</li>
         <li><a href="api/generator.html#spacylize.generator.DataGenerator.run">(spacylize.generator.DataGenerator method)</a>
 </li>
         <li><a href="api/splitter.html#spacylize.splitter.DataSplitter.run">(spacylize.splitter.DataSplitter method)</a>
@@ -712,6 +729,13 @@
 
       <ul>
         <li><a href="api/analysis.html#module-spacylize.analysis">module</a>
+</li>
+      </ul></li>
+      <li>
+    spacylize.cleaner
+
+      <ul>
+        <li><a href="api/cleaner.html#module-spacylize.cleaner">module</a>
 </li>
       </ul></li>
       <li>
@@ -849,6 +873,8 @@
 </li>
       </ul></li>
       <li><a href="api/llm.html#spacylize.llm.topic_score">topic_score() (in module spacylize.llm)</a>
+</li>
+      <li><a href="api/cleaner.html#spacylize.cleaner.DataCleaner.total">total (spacylize.cleaner.DataCleaner attribute)</a>
 </li>
       <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.train_data">train_data (spacylize.trainer.ModelTrainer attribute)</a>
 </li>

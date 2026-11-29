@@ -88,7 +88,6 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/validator.html">Data Validation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../../api/validator.html#spacylize.validator.clean_dataset"><code class="docutils literal notranslate"><span class="pre">clean_dataset()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator"><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.dataset_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.dataset_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.output_folder"><code class="docutils literal notranslate"><span class="pre">DataValidator.output_folder</span></code></a></li>
@@ -99,6 +98,16 @@
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.html_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.html_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.__init__"><code class="docutils literal notranslate"><span class="pre">DataValidator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/validator.html#spacylize.validator.DataValidator.run"><code class="docutils literal notranslate"><span class="pre">DataValidator.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../../api/cleaner.html">Dataset Cleaning</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner"><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.removed"><code class="docutils literal notranslate"><span class="pre">DataCleaner.removed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.total"><code class="docutils literal notranslate"><span class="pre">DataCleaner.total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.__init__"><code class="docutils literal notranslate"><span class="pre">DataCleaner.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/cleaner.html#spacylize.cleaner.DataCleaner.run"><code class="docutils literal notranslate"><span class="pre">DataCleaner.run()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -318,34 +327,15 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">spacy</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">spacy.tokens</span><span class="w"> </span><span class="kn">import</span> <span class="n">DocBin</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">spacy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">loguru</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">spacy.tokens</span><span class="w"> </span><span class="kn">import</span> <span class="n">Doc</span><span class="p">,</span> <span class="n">DocBin</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize</span><span class="w"> </span><span class="kn">import</span> <span class="n">analysis</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.dashboard</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_dashboard</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.prompt_config</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_structured_config</span>
-
-
-<div class="viewcode-block" id="clean_dataset">
-<a class="viewcode-back" href="../../api/validator.html#spacylize.validator.clean_dataset">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">clean_dataset</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">,</span> <span class="n">remove</span><span class="p">,</span> <span class="n">output_path</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Remove the given documents from a dataset.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        dataset_path: Path to the SpaCy dataset file (.spacy).</span>
-<span class="sd">        remove: Indices of the documents to remove, as shown in the report.</span>
-<span class="sd">        output_path: Where to write the cleaned dataset. Overwrites the</span>
-<span class="sd">            dataset if None.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        tuple: Number of removed documents and number of documents before.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">docs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">DocBin</span><span class="p">()</span><span class="o">.</span><span class="n">from_disk</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">)</span><span class="o">.</span><span class="n">get_docs</span><span class="p">(</span><span class="n">spacy</span><span class="o">.</span><span class="n">blank</span><span class="p">(</span><span class="s2">&quot;en&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">vocab</span><span class="p">))</span>
-    <span class="n">kept</span> <span class="o">=</span> <span class="p">[</span><span class="n">doc</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">doc</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span> <span class="k">if</span> <span class="n">i</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">remove</span><span class="p">]</span>
-    <span class="n">DocBin</span><span class="p">(</span><span class="n">docs</span><span class="o">=</span><span class="n">kept</span><span class="p">,</span> <span class="n">store_user_data</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">to_disk</span><span class="p">(</span><span class="n">output_path</span> <span class="ow">or</span> <span class="n">dataset_path</span><span class="p">)</span>
-    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span></div>
-
 
 
 <div class="viewcode-block" id="DataValidator">
@@ -371,11 +361,11 @@
 <a class="viewcode-back" href="../../api/validator.html#spacylize.validator.DataValidator.__init__">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">dataset_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">output_folder</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">task</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">prompt_config_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">):</span>
+        <span class="n">dataset_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">output_folder</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
+        <span class="n">task</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">prompt_config_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the DataValidator.</span>
 
 <span class="sd">        Args:</span>
@@ -402,8 +392,6 @@
         <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">docs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_docs</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_detect_task</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">loguru</span><span class="w"> </span><span class="kn">import</span> <span class="n">logger</span>
-
             <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Auto-detected task type: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
@@ -420,12 +408,15 @@
 
 <div class="viewcode-block" id="DataValidator.run">
 <a class="viewcode-back" href="../../api/validator.html#spacylize.validator.DataValidator.run">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Run the validation process and generate reports.</span>
 
 <span class="sd">        Analyzes the dataset using task-specific validation logic,</span>
-<span class="sd">        computes statistics, and generates both a JSON report and</span>
-<span class="sd">        visualization plots.</span>
+<span class="sd">        computes statistics, and generates a JSON report, visualization plots</span>
+<span class="sd">        and the HTML dashboard.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            dict: Path of each written report, under &quot;json&quot;, &quot;png&quot; and &quot;html&quot;.</span>
 
 <span class="sd">        Raises:</span>
 <span class="sd">            ValueError: If the task type is not supported.</span>
@@ -437,10 +428,11 @@
         <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">==</span> <span class="s2">&quot;textcat&quot;</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_validate_textcat</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported task: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span></div>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported task: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;json&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">json_path</span><span class="p">,</span> <span class="s2">&quot;png&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">png_path</span><span class="p">,</span> <span class="s2">&quot;html&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">html_path</span><span class="p">}</span></div>
 
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_ner</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_ner</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate NER dataset and generate reports.</span>
 
 <span class="sd">        Args:</span>
@@ -449,7 +441,7 @@
         <span class="n">doc_lengths</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">ents_per_doc</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">entity_lengths</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">entity_label_counts</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">entity_label_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="n">total_tokens</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">total_entities</span> <span class="o">=</span> <span class="mi">0</span>
@@ -504,14 +496,14 @@
             <span class="n">entity_lengths</span><span class="p">,</span>
         <span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_textcat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_textcat</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Validate text classification dataset and generate reports.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            docs: List of SpaCy Doc objects with category annotations.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">doc_lengths</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">label_counts</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">label_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="k">for</span> <span class="n">doc</span> <span class="ow">in</span> <span class="n">docs</span><span class="p">:</span>
             <span class="n">doc_lengths</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span>
@@ -543,7 +535,7 @@
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_textcat_plots</span><span class="p">(</span><span class="n">doc_lengths</span><span class="p">,</span> <span class="n">label_counts</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_load_docs</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_load_docs</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Load documents from the SpaCy binary dataset.</span>
 
 <span class="sd">        Returns:</span>
@@ -552,7 +544,7 @@
         <span class="n">doc_bin</span> <span class="o">=</span> <span class="n">DocBin</span><span class="p">()</span><span class="o">.</span><span class="n">from_disk</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dataset_path</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">doc_bin</span><span class="o">.</span><span class="n">get_docs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nlp</span><span class="o">.</span><span class="n">vocab</span><span class="p">))</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_detect_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_detect_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Auto-detect task type from the dataset.</span>
 
 <span class="sd">        Args:</span>
@@ -582,7 +574,7 @@
             <span class="s2">&quot;Could not detect task type. Dataset appears to have no entities or categories.&quot;</span>
         <span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute summary statistics for a list of values.</span>
 
 <span class="sd">        Args:</span>
@@ -600,7 +592,9 @@
             <span class="s2">&quot;mean&quot;</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">values</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span>
         <span class="p">}</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_write_reports</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">,</span> <span class="n">report</span><span class="p">,</span> <span class="n">distributions</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_write_reports</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">distributions</span><span class="p">:</span> <span class="nb">dict</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Add quality checks to the report, then write the JSON report and the dashboard.</span>
 
 <span class="sd">        Args:</span>
@@ -622,7 +616,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_json</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>
         <span class="n">write_dashboard</span><span class="p">(</span><span class="n">report</span><span class="p">,</span> <span class="n">distributions</span><span class="p">,</span> <span class="n">docs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">html_path</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_write_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">report</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_write_json</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Write the validation report to a JSON file.</span>
 
 <span class="sd">        Args:</span>
@@ -634,11 +628,11 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_write_plots</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
-        <span class="n">doc_lengths</span><span class="p">,</span>
-        <span class="n">ents_per_doc</span><span class="p">,</span>
-        <span class="n">entity_label_counts</span><span class="p">,</span>
-        <span class="n">entity_lengths</span><span class="p">,</span>
-    <span class="p">):</span>
+        <span class="n">doc_lengths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+        <span class="n">ents_per_doc</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+        <span class="n">entity_label_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span>
+        <span class="n">entity_lengths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate and save visualization plots for the dataset.</span>
 
 <span class="sd">        Args:</span>
@@ -675,21 +669,20 @@
         <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">tick_params</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;x&quot;</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
 
         <span class="c1"># Entity length distribution</span>
-        <span class="k">if</span> <span class="n">entity_lengths</span><span class="p">:</span>
-            <span class="n">bins</span> <span class="o">=</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">entity_lengths</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">bins</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">bins</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="p">(</span><span class="n">entity_lengths</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span><span class="p">))</span> <span class="k">if</span> <span class="n">entity_lengths</span> <span class="k">else</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 
         <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">entity_lengths</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">)</span>
         <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">&quot;Entity Length (Tokens)&quot;</span><span class="p">)</span>
         <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;Tokens&quot;</span><span class="p">)</span>
         <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;Entities&quot;</span><span class="p">)</span>
 
-        <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">])</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">(</span><span class="n">rect</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.95</span><span class="p">))</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">png_path</span><span class="p">)</span>
         <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_write_textcat_plots</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">doc_lengths</span><span class="p">,</span> <span class="n">label_counts</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_write_textcat_plots</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">doc_lengths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span> <span class="n">label_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate and save visualization plots for text classification dataset.</span>
 
 <span class="sd">        Args:</span>

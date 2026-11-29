@@ -19,7 +19,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Validation Checks" href="analysis.html" />
+    <link rel="next" title="Dataset Cleaning" href="cleaner.html" />
     <link rel="prev" title="Data Generation" href="generator.html" /> 
 </head>
 
@@ -91,7 +91,6 @@
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Data Validation</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#spacylize.validator.clean_dataset"><code class="docutils literal notranslate"><span class="pre">clean_dataset()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#spacylize.validator.DataValidator"><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.dataset_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.dataset_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.output_folder"><code class="docutils literal notranslate"><span class="pre">DataValidator.output_folder</span></code></a></li>
@@ -102,6 +101,16 @@
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.html_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.html_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.__init__"><code class="docutils literal notranslate"><span class="pre">DataValidator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.run"><code class="docutils literal notranslate"><span class="pre">DataValidator.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cleaner.html">Dataset Cleaning</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cleaner.html#spacylize.cleaner.DataCleaner"><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="cleaner.html#spacylize.cleaner.DataCleaner.removed"><code class="docutils literal notranslate"><span class="pre">DataCleaner.removed</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cleaner.html#spacylize.cleaner.DataCleaner.total"><code class="docutils literal notranslate"><span class="pre">DataCleaner.total</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cleaner.html#spacylize.cleaner.DataCleaner.__init__"><code class="docutils literal notranslate"><span class="pre">DataCleaner.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="cleaner.html#spacylize.cleaner.DataCleaner.run"><code class="docutils literal notranslate"><span class="pre">DataCleaner.run()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -316,28 +325,6 @@
 <p>This module provides functionality to validate SpaCy NER and text classification
 datasets, generate quality reports with statistics, and create visualizations
 of dataset characteristics.</p>
-<dl class="py function">
-<dt class="sig sig-object py" id="spacylize.validator.clean_dataset">
-<span class="sig-prename descclassname"><span class="pre">spacylize.validator.</span></span><span class="sig-name descname"><span class="pre">clean_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remove</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/validator.html#clean_dataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.validator.clean_dataset" title="Link to this definition"></a></dt>
-<dd><p>Remove the given documents from a dataset.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset_path</strong> – Path to the SpaCy dataset file (.spacy).</p></li>
-<li><p><strong>remove</strong> – Indices of the documents to remove, as shown in the report.</p></li>
-<li><p><strong>output_path</strong> – Where to write the cleaned dataset. Overwrites the
-dataset if None.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Number of removed documents and number of documents before.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>tuple</p>
-</dd>
-</dl>
-</dd></dl>
-
 <dl class="py class">
 <dt class="sig sig-object py" id="spacylize.validator.DataValidator">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">spacylize.validator.</span></span><span class="sig-name descname"><span class="pre">DataValidator</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt_config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/validator.html#DataValidator"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.validator.DataValidator" title="Link to this definition"></a></dt>
@@ -349,10 +336,10 @@ tasks. Outputs both JSON reports and visualization plots.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset_path</strong> (<em>str</em>)</p></li>
-<li><p><strong>output_folder</strong> (<em>str</em>)</p></li>
-<li><p><strong>task</strong> (<em>str</em>)</p></li>
-<li><p><strong>prompt_config_path</strong> (<em>str</em>)</p></li>
+<li><p><strong>dataset_path</strong> (<em>Path</em><em> | </em><em>str</em>)</p></li>
+<li><p><strong>output_folder</strong> (<em>Path</em><em> | </em><em>str</em>)</p></li>
+<li><p><strong>task</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>prompt_config_path</strong> (<em>Path</em><em> | </em><em>str</em><em> | </em><em>None</em>)</p></li>
 </ul>
 </dd>
 </dl>
@@ -405,15 +392,18 @@ tasks. Outputs both JSON reports and visualization plots.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset_path</strong> (<em>str</em>) – Path to the SpaCy dataset file (.spacy) to validate.</p></li>
-<li><p><strong>output_folder</strong> (<em>str</em>) – Directory where validation reports will be saved.</p></li>
-<li><p><strong>task</strong> (<em>str</em>) – Optional task type (‘ner’ or ‘textcat’). Auto-detects if not specified.</p></li>
-<li><p><strong>prompt_config_path</strong> (<em>str</em>) – Optional prompt config. If given, the dataset labels
+<li><p><strong>dataset_path</strong> (<em>Path</em><em> | </em><em>str</em>) – Path to the SpaCy dataset file (.spacy) to validate.</p></li>
+<li><p><strong>output_folder</strong> (<em>Path</em><em> | </em><em>str</em>) – Directory where validation reports will be saved.</p></li>
+<li><p><strong>task</strong> (<em>str</em><em> | </em><em>None</em>) – Optional task type (‘ner’ or ‘textcat’). Auto-detects if not specified.</p></li>
+<li><p><strong>prompt_config_path</strong> (<em>Path</em><em> | </em><em>str</em><em> | </em><em>None</em>) – Optional prompt config. If given, the dataset labels
 are checked against the configured labels.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>ValueError</strong> – If the task is invalid or cannot be detected.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -423,9 +413,15 @@ are checked against the configured labels.</p></li>
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/validator.html#DataValidator.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.validator.DataValidator.run" title="Link to this definition"></a></dt>
 <dd><p>Run the validation process and generate reports.</p>
 <p>Analyzes the dataset using task-specific validation logic,
-computes statistics, and generates both a JSON report and
-visualization plots.</p>
+computes statistics, and generates a JSON report, visualization plots
+and the HTML dashboard.</p>
 <dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path of each written report, under “json”, “png” and “html”.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict</p>
+</dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>ValueError</strong> – If the task type is not supported.</p>
 </dd>
@@ -441,7 +437,7 @@ visualization plots.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="generator.html" class="btn btn-neutral float-left" title="Data Generation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="analysis.html" class="btn btn-neutral float-right" title="Validation Checks" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="cleaner.html" class="btn btn-neutral float-right" title="Dataset Cleaning" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>
