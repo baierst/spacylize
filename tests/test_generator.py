@@ -88,7 +88,7 @@ def test_run_generates_docs(
         task="ner",
     )
 
-    generator.run()
+    assert generator.run() == output_path
 
     assert mock_llm_client.generate.call_count == 2
     mock_llm_client.generate.assert_called_with(

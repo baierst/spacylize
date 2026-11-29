@@ -217,7 +217,7 @@ class DataGenerator:
         llm_config_path: Path,
         prompt_config_path: Path,
         n_samples: int,
-        output_path: Path,
+        output_path: Path | str,
         task: str,
         topic_check: bool = False,
         append: bool = False,
@@ -254,12 +254,12 @@ class DataGenerator:
         self.config = load_structured_config(prompt_config_path)
 
         self.n_samples = n_samples
-        self.output_path = output_path
+        self.output_path = Path(output_path)
         self.task = task
         self.topic_check = topic_check
         self.append = append
 
-    def run(self) -> None:
+    def run(self) -> Path:
         """Run the data generation process.
 
         Generates n_samples of annotated text using the configured LLM,
@@ -268,11 +268,14 @@ class DataGenerator:
         stops after 3 failures in a row), and the samples so far are always saved.
         With topic_check, each sample then gets a topic score in doc.user_data.
         With append, the samples are added after the existing ones.
+
+        Returns:
+            Path: Path of the written dataset.
         """
         nlp = spacy.blank("en")
         docs = []
         existing = []
-        if self.append and Path(self.output_path).exists():
+        if self.append and self.output_path.exists():
             existing = list(DocBin().from_disk(self.output_path).get_docs(nlp.vocab))
 
         # Get task-specific parser and builder
@@ -308,21 +311,32 @@ class DataGenerator:
                     doc.ents = [e for e in doc.ents if e.label_ in self.config.labels]
                     docs.append(doc)
 
-            if not self.topic_check:
-                return
-            domain = self.prompt_config.domain
-            if not domain:
-                logger.warning("Skipping topic check: no domain configured.")
-                return
-            with typer.progressbar(docs, label="Checking topic") as bar:
-                for doc in bar:
-                    try:
-                        score = topic_score(doc.text, domain)
-                    # Any failure of the local model (not installed, not running, ...)
-                    # skips the topic check instead of losing the generated samples.
-                    except Exception as e:  # noqa: BLE001
-                        logger.warning(f"Skipping topic check: {e}")
-                        break
-                    doc.user_data["topic_score"] = round(score, 3)
+            if self.topic_check:
+                self._check_topic(docs)
         finally:
             DocBin(docs=existing + docs, store_user_data=True).to_disk(self.output_path)
+        return self.output_path
+
+    def _check_topic(self, docs: list[Doc]) -> None:
+        """Store a topic score in doc.user_data for each document.
+
+        Skips the check with a warning if no domain is configured or the local
+        decision model fails, so the generated samples are never lost.
+
+        Args:
+            docs: The generated documents.
+        """
+        domain = self.prompt_config.domain
+        if not domain:
+            logger.warning("Skipping topic check: no domain configured.")
+            return
+        with typer.progressbar(docs, label="Checking topic") as bar:
+            for doc in bar:
+                try:
+                    score = topic_score(doc.text, domain)
+                # Any failure of the local model (not installed, not running, ...)
+                # skips the topic check instead of losing the generated samples.
+                except Exception as e:  # noqa: BLE001
+                    logger.warning(f"Skipping topic check: {e}")
+                    break
+                doc.user_data["topic_score"] = round(score, 3)

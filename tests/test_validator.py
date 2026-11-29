@@ -5,7 +5,7 @@ import pytest
 import spacy
 from spacy.tokens import DocBin
 
-from spacylize.validator import DataCleaner, DataValidator
+from spacylize.validator import DataValidator
 
 
 def create_dummy_docbin(tmp_path: Path, n_docs=5):
@@ -38,12 +38,14 @@ def test_validator_creates_reports(tmp_path: Path):
     output_folder = tmp_path / "reports"
 
     validator = DataValidator(dataset_path=dataset_path, output_folder=output_folder)
-    validator.run()
+    paths = validator.run()
 
     # Check files exist
     dataset_name = dataset_path.stem
     json_file = output_folder / f"{dataset_name}_report.json"
     png_file = output_folder / f"{dataset_name}_report.png"
+    html_file = output_folder / f"{dataset_name}_report.html"
+    assert paths == {"json": json_file, "png": png_file, "html": html_file}
 
     assert json_file.exists(), "JSON report was not created"
     assert png_file.exists(), "PNG report was not created"
@@ -110,17 +112,3 @@ def test_validator_textcat_dashboard_escapes_html(tmp_path: Path):
     assert "<script>alert" not in html
     report = json.loads((output_folder / "textcat_report.json").read_text())
     assert report["quality"]["labels"] == {"no_category": 0, "multiple_categories": 0}
-
-
-def test_cleaner_removes_selected_documents(tmp_path: Path):
-    nlp = spacy.blank("en")
-    texts = ["A red laptop.", "A red laptop.", "A blue phone.", "Bake the bread."]
-    path = tmp_path / "train.spacy"
-    DocBin(docs=[nlp.make_doc(text) for text in texts]).to_disk(path)
-
-    cleaner = DataCleaner(path, {1, 3})
-    assert cleaner.run() == path
-    assert (cleaner.removed, cleaner.total) == (2, 4)
-
-    kept = list(DocBin().from_disk(path).get_docs(nlp.vocab))
-    assert [doc.text for doc in kept] == ["A red laptop.", "A blue phone."]

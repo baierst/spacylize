@@ -150,6 +150,7 @@ API Reference
    api/cli
    api/generator
    api/validator
+   api/cleaner
    api/analysis
    api/dashboard
    api/llm

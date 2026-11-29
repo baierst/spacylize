@@ -11,11 +11,12 @@ from typing import Annotated
 
 import typer
 
+from spacylize.cleaner import DataCleaner
 from spacylize.evaluator import ModelEvaluator
 from spacylize.generator import DataGenerator
 from spacylize.splitter import DataSplitter
 from spacylize.trainer import ModelTrainer
-from spacylize.validator import DataCleaner, DataValidator
+from spacylize.validator import DataValidator
 
 app = typer.Typer(
     name="spacylize",

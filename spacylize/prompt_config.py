@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
+from loguru import logger
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from spacylize.llm_config import expand_env_vars
@@ -242,8 +243,6 @@ def load_prompt_config(path: Path, output_folder: Path | None = None) -> PromptC
     Raises:
         RuntimeError: If the configuration is invalid or missing required fields.
     """
-    from loguru import logger
-
     structured_config = load_structured_config(path)
     prompt_config = render_prompt(structured_config)
 

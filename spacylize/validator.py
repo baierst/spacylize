@@ -11,53 +11,12 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import spacy
+from loguru import logger
 from spacy.tokens import Doc, DocBin
 
 from spacylize import analysis
 from spacylize.dashboard import write_dashboard
 from spacylize.prompt_config import load_structured_config
-
-
-class DataCleaner:
-    """Remove the given documents from a dataset.
-
-    Attributes:
-        removed: Number of removed documents, filled by :meth:`run`.
-        total: Number of documents before cleaning, filled by :meth:`run`.
-    """
-
-    def __init__(
-        self,
-        dataset_path: Path | str,
-        remove: set[int],
-        output_path: Path | str | None = None,
-    ) -> None:
-        """Initialize the DataCleaner.
-
-        Args:
-            dataset_path: Path to the SpaCy dataset file (.spacy).
-            remove: Indices of the documents to remove, as shown in the report.
-            output_path: Where to write the cleaned dataset. Overwrites the
-                dataset if None.
-        """
-        self.dataset_path = Path(dataset_path)
-        self.remove = remove
-        self.output_path = Path(output_path or dataset_path)
-        self.removed = 0
-        self.total = 0
-
-    def run(self) -> Path:
-        """Write the cleaned dataset.
-
-        Returns:
-            Path: Path of the cleaned dataset.
-        """
-        vocab = spacy.blank("en").vocab
-        docs = list(DocBin().from_disk(self.dataset_path).get_docs(vocab))
-        kept = [doc for i, doc in enumerate(docs) if i not in self.remove]
-        DocBin(docs=kept, store_user_data=True).to_disk(self.output_path)
-        self.removed, self.total = len(docs) - len(kept), len(docs)
-        return self.output_path
 
 
 class DataValidator:
@@ -110,8 +69,6 @@ class DataValidator:
         if task is None:
             docs = self._load_docs()
             self.task = self._detect_task(docs)
-            from loguru import logger
-
             logger.info(f"Auto-detected task type: {self.task}")
         else:
             self.task = task.lower()
@@ -125,12 +82,15 @@ class DataValidator:
         self.png_path = self.output_folder / f"{dataset_name}_report.png"
         self.html_path = self.output_folder / f"{dataset_name}_report.html"
 
-    def run(self) -> None:
+    def run(self) -> dict[str, Path]:
         """Run the validation process and generate reports.
 
         Analyzes the dataset using task-specific validation logic,
-        computes statistics, and generates both a JSON report and
-        visualization plots.
+        computes statistics, and generates a JSON report, visualization plots
+        and the HTML dashboard.
+
+        Returns:
+            dict: Path of each written report, under "json", "png" and "html".
 
         Raises:
             ValueError: If the task type is not supported.
@@ -143,6 +103,7 @@ class DataValidator:
             self._validate_textcat(docs)
         else:
             raise ValueError(f"Unsupported task: {self.task}")
+        return {"json": self.json_path, "png": self.png_path, "html": self.html_path}
 
     def _validate_ner(self, docs: list[Doc]) -> None:
         """Validate NER dataset and generate reports.
