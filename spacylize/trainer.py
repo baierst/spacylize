@@ -1,58 +1,180 @@
-"""Model training module for training SpaCy NER models.
+"""Model training module.
 
-This module provides functionality to train and fine-tune SpaCy models
-using generated or custom training data.
+Trains a spaCy pipeline with spaCy's own config system and trainer. Every run
+saves the full config and a run record next to the model, so it can be
+reproduced or tuned.
 """
 
+import hashlib
+import json
+import platform
+from datetime import datetime, timezone
+from importlib.metadata import version
 from pathlib import Path
 
-from loguru import logger
+import spacy
+from spacy.cli.init_config import init_config
+from spacy.cli.train import train
+from spacy.tokens import Doc, DocBin
+from thinc.api import Config
+
+from spacylize.analysis import detect_task
+
+# The main score of each task in spaCy's evaluation
+MAIN_SCORE = {"ner": "ents_f", "textcat": "cats_score"}
 
 
 class ModelTrainer:
-    """Trainer for SpaCy NER models.
+    """Train a spaCy pipeline for the task of the training data.
 
-    Trains or fine-tunes a SpaCy model using provided training data with
-    configurable hyperparameters.
+    The output folder holds ``config.cfg`` (the full config used), ``run.json``
+    (versions, data hashes and scores), and spaCy's ``model-best`` and
+    ``model-last``. Pass the saved ``config.cfg`` back with ``config_path`` to
+    rerun or tune a training.
 
     Attributes:
-        train_data: Path to the training dataset (.spacy file).
-        base_model: Name of the base SpaCy model to train/fine-tune.
-        output_model: Path where the trained model will be saved.
-        n_iter: Number of training iterations.
-        dropout: Dropout rate during training for regularization.
-
-    Note:
-        This class is not yet fully implemented.
+        task: The detected task, 'ner' or 'textcat', filled by :meth:`run`.
+        scores: Scores of the best model on the dev set, filled by :meth:`run`.
     """
 
     def __init__(
         self,
-        train_data: Path,
-        base_model: str,
-        output_model: Path,
-        n_iter: int,
-        dropout: float,
+        train_path: Path | str,
+        dev_path: Path | str,
+        output_path: Path | str,
+        config_path: Path | str | None = None,
+        base_model: str | None = None,
+        gpu_id: int = -1,
     ) -> None:
         """Initialize the ModelTrainer.
 
+        The task ('ner' or 'textcat') is detected from the training data.
+
         Args:
-            train_data: Path to the training data file (.spacy).
-            base_model: Base SpaCy model name (e.g., 'en_core_web_sm').
-            output_model: Path to save the trained model.
-            n_iter: Number of training iterations.
-            dropout: Dropout rate (0.0-1.0) for regularization.
+            train_path: Training data (.spacy).
+            dev_path: Dev data (.spacy), used to pick the best model.
+            output_path: Folder for the model, config and run record.
+            config_path: spaCy training config (.cfg). A default config for the
+                task is generated if None.
+            base_model: Installed spaCy model name or model path to fine-tune.
+                Trains a new pipeline if None.
+            gpu_id: GPU to train on, -1 for the CPU.
         """
-        self.train_data = train_data
+        self.train_path = Path(train_path)
+        self.dev_path = Path(dev_path)
+        self.output_path = Path(output_path)
+        self.config_path = Path(config_path) if config_path else None
         self.base_model = base_model
-        self.output_model = output_model
-        self.n_iter = n_iter
-        self.dropout = dropout
+        self.gpu_id = gpu_id
+        self.task = ""
+        self.scores: dict = {}
+        self._base_version: str | None = None
 
-    def run(self) -> None:
-        """Run the training process.
+    def run(self) -> Path:
+        """Train the pipeline and write the config and run record.
 
-        Note:
-            This method is not yet implemented.
+        Returns:
+            Path: Path of the best model.
+
+        Raises:
+            ValueError: If the task cannot be detected, train and dev data have
+                different tasks, or the base model has no component for the task.
         """
-        logger.warning("ModelTrainer is not yet implemented.")
+        train_docs = _load_docs(self.train_path)
+        dev_docs = _load_docs(self.dev_path)
+        self.task = detect_task(train_docs)
+        dev_task = detect_task(dev_docs)
+        if dev_task != self.task:
+            raise ValueError(f"Train data is {self.task} but dev data is {dev_task}.")
+
+        config = self._build_config()
+        self.output_path.mkdir(parents=True, exist_ok=True)
+        config_file = self.output_path / "config.cfg"
+        config.to_disk(config_file)
+
+        train(config_file, self.output_path, use_gpu=self.gpu_id)
+
+        best = self.output_path / "model-best"
+        meta = json.loads((best / "meta.json").read_text(encoding="utf8"))
+        self.scores = meta.get("performance", {})
+        self._write_run_record(len(train_docs), len(dev_docs))
+        return best
+
+    @property
+    def main_score(self) -> float | None:
+        """The main dev score of the best model (F-score for NER, macro F for textcat)."""
+        return self.scores.get(MAIN_SCORE.get(self.task, ""))
+
+    def _build_config(self) -> Config:
+        """Load or generate the config, add the base model and the data paths."""
+        if self.config_path:
+            config = spacy.util.load_config(self.config_path, interpolate=False)
+        else:
+            config = init_config(lang="en", pipeline=[self.task], optimize="efficiency")
+
+        if self.base_model:
+            base = spacy.load(self.base_model)
+            if self.task not in base.pipe_names:
+                raise ValueError(
+                    f"Base model '{self.base_model}' has no '{self.task}' component "
+                    f"(it has: {', '.join(base.pipe_names) or 'none'})."
+                )
+            self._base_version = base.meta.get("version")
+            config["nlp"]["lang"] = base.lang
+            config["components"][self.task] = {"source": self.base_model}
+            # Source the shared tok2vec too if the component listens to it
+            if "tok2vec" in base.pipe_names and self.task in getattr(
+                base.get_pipe("tok2vec"), "listening_components", []
+            ):
+                config["components"]["tok2vec"] = {"source": self.base_model}
+                config["nlp"]["pipeline"] = ["tok2vec", self.task]
+            else:
+                config["components"].pop("tok2vec", None)
+                config["nlp"]["pipeline"] = [self.task]
+            if base.vocab.vectors.shape[0]:
+                config["initialize"]["vectors"] = self.base_model
+
+        config["paths"]["train"] = str(self.train_path)
+        config["paths"]["dev"] = str(self.dev_path)
+        return config
+
+    def _write_run_record(self, n_train: int, n_dev: int) -> None:
+        """Write run.json with everything needed to reproduce the run."""
+        record = {
+            "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "task": self.task,
+            "versions": {
+                "spacylize": version("spacylize"),
+                "spacy": spacy.__version__,
+                "python": platform.python_version(),
+            },
+            "base_model": (
+                {"name": self.base_model, "version": self._base_version}
+                if self.base_model
+                else None
+            ),
+            "data": {
+                "train": _file_record(self.train_path, n_train),
+                "dev": _file_record(self.dev_path, n_dev),
+            },
+            "gpu_id": self.gpu_id,
+            "config": "config.cfg",
+            "scores": self.scores,
+        }
+        (self.output_path / "run.json").write_text(
+            json.dumps(record, indent=2), encoding="utf8"
+        )
+
+
+def _load_docs(path: Path) -> list[Doc]:
+    """Load the documents of a .spacy file."""
+    return list(DocBin().from_disk(path).get_docs(spacy.blank("en").vocab))
+
+
+def _file_record(path: Path, n_docs: int) -> dict:
+    """Path, SHA-256 and number of documents of a data file."""
+    return {
+        "path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "docs": n_docs,
+    }

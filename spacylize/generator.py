@@ -218,18 +218,18 @@ class DataGenerator:
         prompt_config_path: Path,
         n_samples: int,
         output_path: Path | str,
-        task: str,
         topic_check: bool = False,
         append: bool = False,
     ) -> None:
         """Initialize the DataGenerator.
+
+        The task ('ner' or 'textcat') is read from the prompt configuration.
 
         Args:
             llm_config_path: Path to the LLM configuration YAML file.
             prompt_config_path: Path to the prompt configuration YAML file.
             n_samples: Number of training samples to generate.
             output_path: Path where the generated .spacy file will be saved.
-            task: The SpaCy task type (e.g., 'ner', 'textcat').
             topic_check: Score each sample against the configured domain.
             append: Add the samples to an existing output file.
         """
@@ -255,7 +255,7 @@ class DataGenerator:
 
         self.n_samples = n_samples
         self.output_path = Path(output_path)
-        self.task = task
+        self.task = self.config.task
         self.topic_check = topic_check
         self.append = append
 

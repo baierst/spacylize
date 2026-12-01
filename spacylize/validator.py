@@ -40,20 +40,20 @@ class DataValidator:
         self,
         dataset_path: Path | str,
         output_folder: Path | str,
-        task: str | None = None,
         prompt_config_path: Path | str | None = None,
     ) -> None:
         """Initialize the DataValidator.
 
+        The task ('ner' or 'textcat') is detected from the annotations in the data.
+
         Args:
             dataset_path: Path to the SpaCy dataset file (.spacy) to validate.
             output_folder: Directory where validation reports will be saved.
-            task: Optional task type ('ner' or 'textcat'). Auto-detects if not specified.
             prompt_config_path: Optional prompt config. If given, the dataset labels
                 are checked against the configured labels.
 
         Raises:
-            ValueError: If the task is invalid or cannot be detected.
+            ValueError: If the task cannot be detected.
         """
         self.dataset_path = Path(dataset_path)
         self.output_folder = Path(output_folder)
@@ -61,21 +61,10 @@ class DataValidator:
 
         self.labels = None
         if prompt_config_path is not None:
-            config = load_structured_config(prompt_config_path)
-            self.labels = config.labels
-            task = task or config.task
+            self.labels = load_structured_config(prompt_config_path).labels
 
-        # Auto-detect task if not specified
-        if task is None:
-            docs = self._load_docs()
-            self.task = self._detect_task(docs)
-            logger.info(f"Auto-detected task type: {self.task}")
-        else:
-            self.task = task.lower()
-            if self.task not in ["ner", "textcat"]:
-                raise ValueError(
-                    f"Unsupported task: {self.task}. Must be 'ner' or 'textcat'."
-                )
+        self.task = analysis.detect_task(self._load_docs())
+        logger.info(f"Detected task type: {self.task}")
 
         dataset_name = self.dataset_path.stem
         self.json_path = self.output_folder / f"{dataset_name}_report.json"
@@ -91,18 +80,13 @@ class DataValidator:
 
         Returns:
             dict: Path of each written report, under "json", "png" and "html".
-
-        Raises:
-            ValueError: If the task type is not supported.
         """
         docs = self._load_docs()
 
         if self.task == "ner":
             self._validate_ner(docs)
-        elif self.task == "textcat":
-            self._validate_textcat(docs)
         else:
-            raise ValueError(f"Unsupported task: {self.task}")
+            self._validate_textcat(docs)
         return {"json": self.json_path, "png": self.png_path, "html": self.html_path}
 
     def _validate_ner(self, docs: list[Doc]) -> None:
@@ -216,36 +200,6 @@ class DataValidator:
         """
         doc_bin = DocBin().from_disk(self.dataset_path)
         return list(doc_bin.get_docs(self.nlp.vocab))
-
-    def _detect_task(self, docs: list[Doc]) -> str:
-        """Auto-detect task type from the dataset.
-
-        Args:
-            docs: List of SpaCy Doc objects.
-
-        Returns:
-            str: Detected task type ('ner' or 'textcat').
-
-        Raises:
-            ValueError: If task cannot be detected.
-        """
-        if not docs:
-            raise ValueError("Dataset is empty, cannot detect task type")
-
-        # Check first document
-        first_doc = docs[0]
-
-        # Check for NER entities
-        if first_doc.ents:
-            return "ner"
-
-        # Check for text classification categories
-        if first_doc.cats:
-            return "textcat"
-
-        raise ValueError(
-            "Could not detect task type. Dataset appears to have no entities or categories."
-        )
 
     def _summary(self, values: list[int]) -> dict:
         """Compute summary statistics for a list of values.

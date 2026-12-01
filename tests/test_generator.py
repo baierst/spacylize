@@ -17,7 +17,7 @@ def mock_prompt_rendering():
     with (
         patch(
             "spacylize.generator.load_structured_config",
-            return_value=MagicMock(labels=["PERSON"]),
+            return_value=MagicMock(labels=["PERSON"], task="ner"),
         ),
         patch("spacylize.generator.render_prompt", return_value=prompt),
     ):
@@ -85,7 +85,6 @@ def test_run_generates_docs(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=2,
         output_path=output_path,
-        task="ner",
     )
 
     assert generator.run() == output_path
@@ -132,7 +131,6 @@ def test_data_generator_saves_rendered_prompts(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=1,
         output_path=output_path,
-        task="ner",
     )
 
     # Verify load_prompt_config was called with output_folder parameter
@@ -167,7 +165,6 @@ def test_run_skips_failed_samples_and_saves_on_abort(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=10,
         output_path=output_path,
-        task="ner",
     )
 
     # One failure is skipped, three in a row abort the run
@@ -201,7 +198,6 @@ def test_run_scores_topic_and_skips_when_unavailable(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=2,
         output_path=output_path,
-        task="ner",
         topic_check=True,
     ).run()
 
@@ -226,7 +222,6 @@ def test_run_drops_unconfigured_labels(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=1,
         output_path=output_path,
-        task="ner",
     ).run()
 
     doc = next(DocBin().from_disk(output_path).get_docs(spacy.blank("en").vocab))
@@ -251,7 +246,6 @@ def test_run_appends_to_existing_file(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=1,
         output_path=output_path,
-        task="ner",
         append=True,
     ).run()
 
@@ -279,7 +273,6 @@ def test_run_skips_topic_check_without_domain(
         prompt_config_path=Path("prompt.yaml"),
         n_samples=1,
         output_path=output_path,
-        task="ner",
         topic_check=True,
     ).run()
 

@@ -11,6 +11,36 @@ from itertools import pairwise
 from spacy.tokens import Doc
 
 
+def detect_task(docs: list[Doc]) -> str:
+    """Detect the task of a dataset from its annotations.
+
+    Args:
+        docs: List of spaCy Doc objects.
+
+    Returns:
+        str: 'textcat' if documents have categories, 'ner' if they have entities.
+
+    Raises:
+        ValueError: If the dataset is empty, has no annotations, or mixes
+            categories and entities.
+    """
+    if not docs:
+        raise ValueError("Dataset is empty, cannot detect task type.")
+    has_cats = any(doc.cats for doc in docs)
+    has_ents = any(doc.ents for doc in docs)
+    if has_cats and has_ents:
+        raise ValueError(
+            "Dataset mixes categories and entities, cannot detect task type."
+        )
+    if has_cats:
+        return "textcat"
+    if has_ents:
+        return "ner"
+    raise ValueError(
+        "Could not detect task type. Dataset has no entities or categories."
+    )
+
+
 def diversity(docs: list[Doc]) -> dict:
     """Compute lexical diversity metrics.
 

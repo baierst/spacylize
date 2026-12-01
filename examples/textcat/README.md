@@ -14,36 +14,51 @@ This example demonstrates how to use spacylize to generate training data for cla
 - For `--topic-check`: `ollama pull nimble`
 - Alternatively, switch `llm.yaml` to a cloud model (e.g. Anthropic with `ANTHROPIC_API_KEY`)
 
-## Generate, validate and clean
+## Generate, validate, clean, split and train
 
 See the [main README](../../README.md#usage) for all options and their defaults.
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/textcat/input/llm.yaml \
-  --prompt-config-path examples/textcat/input/prompt.yaml \
-  --task textcat \
+  --llm-config-path examples/textcat/llm.yaml \
+  --prompt-config-path examples/textcat/prompt.yaml \
   --n-samples 100 \
-  --output-path examples/textcat/output/data.spacy \
+  --output-path examples/textcat/data/data.spacy \
   --topic-check \
   --append
 ```
 
 ```bash
 spacylize validate \
-  --dataset examples/textcat/output/data.spacy \
-  --output-folder examples/textcat/output \
-  --prompt-config examples/textcat/input/prompt.yaml \
+  --dataset examples/textcat/data/data.spacy \
+  --output-folder examples/textcat/reports \
+  --prompt-config examples/textcat/prompt.yaml \
   --open
 ```
 
-The HTML report (`examples/textcat/output/train_report.html`) shows the issues found and all documents. Select the
+The HTML report (`examples/textcat/reports/data_report.html`) shows the issues found and all documents. Select the
 ones to remove and copy the `spacylize clean` command at the bottom of the report, e.g.:
 
 ```bash
 spacylize clean \
-  --dataset examples/textcat/output/data.spacy \
-  --remove 3,7,12
+  --dataset examples/textcat/data/data.spacy \
+  --remove 3,7,12 \
+  --output examples/textcat/data/clean.spacy
+```
+
+Split the cleaned data and train a model; `examples/textcat/model/` then holds the model, its `config.cfg` and
+`run.json`:
+
+```bash
+spacylize split \
+  --input examples/textcat/data/clean.spacy \
+  --output-folder examples/textcat/data/splits \
+  --split train=0.8 --split dev=0.1 --split test=0.1
+
+spacylize train \
+  --train examples/textcat/data/splits/train.spacy \
+  --dev examples/textcat/data/splits/dev.spacy \
+  --output examples/textcat/model
 ```
 
 ## Expected Output Format
