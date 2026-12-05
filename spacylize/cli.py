@@ -15,7 +15,7 @@ from spacylize.cleaner import DataCleaner
 from spacylize.evaluator import ModelEvaluator
 from spacylize.generator import DataGenerator
 from spacylize.splitter import DataSplitter
-from spacylize.trainer import ModelTrainer
+from spacylize.trainer import ModelTrainer, install_model, is_model_available
 from spacylize.validator import DataValidator
 
 app = typer.Typer(
@@ -43,13 +43,6 @@ def generate_data(
         typer.Option(
             "--prompt-config-path",
             help="Path to the prompt configuration YAML file.",
-        ),
-    ],
-    task: Annotated[
-        str,
-        typer.Option(
-            "--task",
-            help="The SpaCy task (e.g., ner, textcat).",
         ),
     ],
     n_samples: Annotated[
@@ -93,7 +86,6 @@ def generate_data(
     typer.echo(f"  Prompt config path: {prompt_config_path}")
     typer.echo(f"  Number of samples: {n_samples}")
     typer.echo(f"  Output path: {output_path}")
-    typer.echo(f"  Task: {task}")
 
     if output_path.exists() and not append:
         typer.confirm(f"Are you sure you want to overwrite {output_path}?", abort=True)
@@ -103,7 +95,6 @@ def generate_data(
             prompt_config_path=prompt_config_path,
             n_samples=n_samples,
             output_path=output_path,
-            task=task,
             topic_check=topic_check,
             append=append,
         )
@@ -139,14 +130,6 @@ def validate_dataset(
             dir_okay=True,
         ),
     ],
-    task: Annotated[
-        str | None,
-        typer.Option(
-            "--task",
-            "-t",
-            help="The SpaCy task type (ner or textcat). Auto-detects if not specified.",
-        ),
-    ] = None,
     open_dashboard: Annotated[
         bool,
         typer.Option(
@@ -174,7 +157,6 @@ def validate_dataset(
         validator = DataValidator(
             dataset_path=dataset,
             output_folder=output_folder,
-            task=task,
             prompt_config_path=prompt_config_path,
         )
         validator.run()
@@ -297,43 +279,93 @@ def split_dataset(
 
 @app.command(
     name="train",
-    help="Train a SpaCy pipeline with LLM-generated data.",
+    help="Train a SpaCy pipeline; the config and a run record are saved with it.",
 )
 def train_pipeline(
-    train_data: Annotated[
+    train_path: Annotated[
         Path,
         typer.Option(
-            "--train-data",
+            "--train",
             "-t",
-            help="Path to the SpaCy training data file (.spacy).",
+            help="Training data (.spacy).",
+            exists=True,
+            file_okay=True,
+            dir_okay=False,
         ),
     ],
+    dev_path: Annotated[
+        Path,
+        typer.Option(
+            "--dev",
+            "-d",
+            help="Dev data (.spacy), used to pick the best model.",
+            exists=True,
+            file_okay=True,
+            dir_okay=False,
+        ),
+    ],
+    output: Annotated[
+        Path,
+        typer.Option(
+            "--output",
+            "-o",
+            help="Folder for the model, its config.cfg and run.json.",
+            file_okay=False,
+            dir_okay=True,
+        ),
+    ] = Path("model"),
+    config_path: Annotated[
+        Path | None,
+        typer.Option(
+            "--config",
+            "-c",
+            help="spaCy training config (.cfg), e.g. config.cfg of an earlier run. "
+            "A default config is generated if not given.",
+            exists=True,
+            file_okay=True,
+            dir_okay=False,
+        ),
+    ] = None,
     base_model: Annotated[
-        str,
+        str | None,
         typer.Option(
             "--base-model",
             "-b",
-            help="Base SpaCy model to train/fine-tune.",
+            help="spaCy model or model path to fine-tune, e.g. en_core_web_sm "
+            "(offers to download it if missing). Trains a new pipeline if not "
+            "given.",
         ),
-    ] = "en_core_web_sm",
-    output_model: Annotated[
-        Path,
-        typer.Option(
-            "--output-model",
-            "-o",
-            help="Path to save the trained SpaCy pipeline.",
-        ),
-    ] = Path("models/trained_model"),
-    n_iter: Annotated[
-        int, typer.Option("--n-iter", "-n", help="Number of training iterations.")
-    ] = 100,
-    dropout: Annotated[
-        float, typer.Option("--dropout", help="Dropout rate during training.")
-    ] = 0.3,
+    ] = None,
+    gpu_id: Annotated[
+        int, typer.Option("--gpu-id", help="GPU to train on, -1 for the CPU.")
+    ] = -1,
 ) -> None:
+    """
+    CLI entry point for training a SpaCy pipeline.
+    """
+    if base_model and not is_model_available(base_model):
+        typer.confirm(
+            f"Base model '{base_model}' is not installed. Download it now?",
+            abort=True,
+        )
+        try:
+            install_model(base_model)
+        except Exception as e:
+            typer.echo(f"[Error] {e}")
+            raise typer.Exit(code=1)
+    if output.exists() and any(output.iterdir()):
+        typer.confirm(f"Are you sure you want to overwrite {output}?", abort=True)
     try:
-        trainer = ModelTrainer(train_data, base_model, output_model, n_iter, dropout)
-        trainer.run()
+        trainer = ModelTrainer(
+            train_path, dev_path, output, config_path, base_model, gpu_id
+        )
+        best = trainer.run()
+        typer.echo(f"Best model: {best}")
+        if trainer.main_score is not None:
+            typer.echo(f"Dev score ({trainer.task}): {trainer.main_score:.3f}")
+        typer.echo(
+            f"Config: {output / 'config.cfg'}, run record: {output / 'run.json'}"
+        )
     except Exception as e:
         typer.echo(f"[Error] {e}")
         raise typer.Exit(code=1)

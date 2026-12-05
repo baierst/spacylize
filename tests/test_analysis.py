@@ -1,3 +1,4 @@
+import pytest
 import spacy
 
 from spacylize import analysis
@@ -94,3 +95,22 @@ def test_find_issues_runs_each_check():
         3: ["off-topic"],
         4: ["leftover markup"],
     }
+
+
+def test_detect_task():
+    nlp = spacy.blank("en")
+    ner_doc = nlp.make_doc("Buy an Apple phone.")
+    ner_doc.ents = [ner_doc.char_span(7, 12, label="BRAND")]
+    textcat_doc = nlp.make_doc("A fast laptop.")
+    textcat_doc.cats = {"TECH": 1.0}
+    plain_doc = nlp.make_doc("No annotations here.")
+
+    # Documents without annotations don't change the result
+    assert analysis.detect_task([plain_doc, ner_doc]) == "ner"
+    assert analysis.detect_task([plain_doc, textcat_doc]) == "textcat"
+    with pytest.raises(ValueError, match="mixes"):
+        analysis.detect_task([ner_doc, textcat_doc])
+    with pytest.raises(ValueError, match="no entities or categories"):
+        analysis.detect_task([plain_doc])
+    with pytest.raises(ValueError, match="empty"):
+        analysis.detect_task([])

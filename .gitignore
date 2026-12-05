@@ -215,3 +215,6 @@ TODO.txt
 
 # Generated example outputs
 examples/*/output/
+examples/*/data/
+examples/*/reports/
+examples/*/model/

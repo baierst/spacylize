@@ -94,7 +94,9 @@ def test_validator_writes_dashboard_and_quality(tmp_path: Path):
 
     DataValidator(dataset_path=dataset_path, output_folder=output_folder).run()
 
-    assert (output_folder / "dummy_report.html").exists()
+    html = (output_folder / "dummy_report.html").read_text()
+    # The clean command writes clean.spacy next to the dataset
+    assert json.dumps(str(tmp_path / "clean.spacy")) in html
     report = json.loads((output_folder / "dummy_report.json").read_text())
     assert {"diversity", "labels"} <= report["quality"].keys()
     assert "issues" in report

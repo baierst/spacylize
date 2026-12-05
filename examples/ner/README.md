@@ -19,37 +19,56 @@ This example extracts the following entities:
 - For `--topic-check`: `ollama pull nimble`
 - Alternatively, switch `llm.yaml` to a cloud model (e.g. Anthropic with `ANTHROPIC_API_KEY`)
 
-## Generate, validate and clean
+## Generate, validate, clean, split and train
 
 See the [main README](../../README.md#usage) for all options and their defaults.
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/ner/input/llm.yaml \
-  --prompt-config-path examples/ner/input/prompt.yaml \
-  --task ner \
+  --llm-config-path examples/ner/llm.yaml \
+  --prompt-config-path examples/ner/prompt.yaml \
   --n-samples 100 \
-  --output-path examples/ner/output/data.spacy \
+  --output-path examples/ner/data/data.spacy \
   --topic-check \
   --append
 ```
 
 ```bash
 spacylize validate \
-  --dataset examples/ner/output/data.spacy \
-  --output-folder examples/ner/output \
-  --prompt-config examples/ner/input/prompt.yaml \
+  --dataset examples/ner/data/data.spacy \
+  --output-folder examples/ner/reports \
+  --prompt-config examples/ner/prompt.yaml \
   --open
 ```
 
-The HTML report (`examples/ner/output/train_report.html`) shows the issues found and all documents. Select the
+The HTML report (`examples/ner/reports/data_report.html`) shows the issues found and all documents. Select the
 ones to remove and copy the `spacylize clean` command at the bottom of the report, e.g.:
 
 ```bash
 spacylize clean \
-  --dataset examples/ner/output/data.spacy \
-  --remove 3,7,12
+  --dataset examples/ner/data/data.spacy \
+  --remove 3,7,12 \
+  --output examples/ner/data/clean.spacy
 ```
+
+Split the cleaned data and train a model; `examples/ner/model/` then holds the model, its `config.cfg` and
+`run.json`:
+
+```bash
+spacylize split \
+  --input examples/ner/data/clean.spacy \
+  --output-folder examples/ner/data/splits \
+  --split train=0.8 --split dev=0.1 --split test=0.1
+
+spacylize train \
+  --train examples/ner/data/splits/train.spacy \
+  --dev examples/ner/data/splits/dev.spacy \
+  --output examples/ner/model \
+  --base-model en_core_web_sm
+```
+
+`--base-model en_core_web_sm` fine-tunes spaCy's small English pipeline (spacylize offers to download it);
+leave it out to train a new pipeline from scratch.
 
 ## Expected Output Format
 

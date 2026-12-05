@@ -25,8 +25,6 @@ def test_generate_command_success(tmp_path):
                 llm_config_path,
                 "--prompt-config-path",
                 prompt_config_path,
-                "--task",
-                "ner",
                 "--n-samples",
                 "10",
                 "--output-path",
@@ -57,8 +55,6 @@ def test_generate_command_failure(tmp_path):
                 llm_config_path,
                 "--prompt-config-path",
                 prompt_config_path,
-                "--task",
-                "ner",
             ],
         )
 
@@ -92,7 +88,6 @@ def test_validate_command(tmp_path):
         mock_validator.assert_called_once_with(
             dataset_path=dataset_file,
             output_folder=output_folder,
-            task=None,
             prompt_config_path=None,
         )
         instance.run.assert_called_once()
@@ -161,29 +156,90 @@ def test_split_command_invalid_split(tmp_path):
         mock_split.assert_not_called()
 
 
-def test_train_command():
-    with patch("spacylize.cli.ModelTrainer") as mock_trainer:
+def test_train_command(tmp_path):
+    train_file, dev_file = tmp_path / "train.spacy", tmp_path / "dev.spacy"
+    train_file.touch()
+    dev_file.touch()
+    output = tmp_path / "model"
+
+    with (
+        patch("spacylize.cli.ModelTrainer") as mock_trainer,
+        patch("spacylize.cli.is_model_available", return_value=True),
+    ):
         instance = mock_trainer.return_value
+        instance.run.return_value = output / "model-best"
+        instance.main_score = 0.8
+        instance.task = "ner"
 
         result = runner.invoke(
             app,
             [
                 "train",
-                "--train-data",
-                "train.spacy",
+                "--train",
+                str(train_file),
+                "--dev",
+                str(dev_file),
+                "--output",
+                str(output),
                 "--base-model",
                 "en_core_web_sm",
-                "--output-model",
-                "model/",
-                "--n-iter",
-                "50",
-                "--dropout",
-                "0.2",
             ],
         )
 
-        assert result.exit_code == 0
-        instance.run.assert_called_once()
+    assert result.exit_code == 0
+    mock_trainer.assert_called_once_with(
+        train_file, dev_file, output, None, "en_core_web_sm", -1
+    )
+    instance.run.assert_called_once()
+    assert "Dev score (ner): 0.800" in result.output
+
+
+def test_train_command_offers_to_download_base_model(tmp_path):
+    train_file, dev_file = tmp_path / "train.spacy", tmp_path / "dev.spacy"
+    train_file.touch()
+    dev_file.touch()
+    args = ["train", "-t", str(train_file), "-d", str(dev_file)]
+    args += ["-o", str(tmp_path / "model"), "-b", "en_core_web_sm"]
+
+    with (
+        patch("spacylize.cli.ModelTrainer") as mock_trainer,
+        patch("spacylize.cli.is_model_available", return_value=False),
+        patch("spacylize.cli.install_model") as mock_install,
+    ):
+        # "n" aborts without installing or training
+        assert runner.invoke(app, args, input="n\n").exit_code == 1
+        mock_install.assert_not_called()
+        mock_trainer.assert_not_called()
+
+        mock_trainer.return_value.main_score = None
+        assert runner.invoke(app, args, input="y\n").exit_code == 0
+        mock_install.assert_called_once_with("en_core_web_sm")
+        mock_trainer.return_value.run.assert_called_once()
+
+
+def test_train_command_requires_dev(tmp_path):
+    train_file = tmp_path / "train.spacy"
+    train_file.touch()
+
+    with patch("spacylize.cli.ModelTrainer") as mock_trainer:
+        result = runner.invoke(app, ["train", "--train", str(train_file)])
+
+    assert result.exit_code != 0
+    mock_trainer.assert_not_called()
+
+
+def test_train_command_asks_before_overwriting(tmp_path):
+    train_file, dev_file = tmp_path / "train.spacy", tmp_path / "dev.spacy"
+    train_file.touch()
+    dev_file.touch()
+    output = tmp_path / "model"
+    output.mkdir()
+    (output / "config.cfg").touch()
+    args = ["train", "-t", str(train_file), "-d", str(dev_file), "-o", str(output)]
+
+    with patch("spacylize.cli.ModelTrainer") as mock_trainer:
+        assert runner.invoke(app, args, input="n\n").exit_code == 1
+        mock_trainer.assert_not_called()
 
 
 def test_evaluate_command():
@@ -248,8 +304,6 @@ def test_generate_asks_before_overwriting(tmp_path):
         str(tmp_path / "llm.yaml"),
         "--prompt-config-path",
         str(tmp_path / "prompt.yaml"),
-        "--task",
-        "ner",
         "--output-path",
         str(tmp_path / "out.spacy"),
     ]

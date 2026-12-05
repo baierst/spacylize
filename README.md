@@ -59,7 +59,24 @@ examples:         # optional, few-shot examples
 
 For text classification, use `task: textcat` and `categories` (each with `name` and `description`, at least
 2) instead of `entities`; samples rotate through the categories, so the dataset is balanced. Full examples:
-`examples/ner/input/prompt.yaml` and `examples/textcat/input/prompt.yaml`.
+`examples/ner/prompt.yaml` and `examples/textcat/prompt.yaml`.
+
+## Project layout
+
+Keep everything for one model in one folder (the examples use this layout):
+
+```
+my-project/
+  llm.yaml          # LLM settings
+  prompt.yaml       # task, labels, domain, ...
+  train.cfg         # optional spaCy training config
+  data/             # data.spacy, clean.spacy, splits/{train,dev,test}.spacy
+  reports/          # validation reports
+  model/            # training output
+```
+
+The task (`ner` or `textcat`) is set once, in `prompt.yaml`. `generate` reads it from there; the other
+commands detect it from the data.
 
 ## Usage
 
@@ -67,11 +84,10 @@ For text classification, use `task: textcat` and `categories` (each with `name` 
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/ner/input/llm.yaml \
-  --prompt-config-path examples/ner/input/prompt.yaml \
-  --task ner \
+  --llm-config-path examples/ner/llm.yaml \
+  --prompt-config-path examples/ner/prompt.yaml \
   --n-samples 100 \
-  --output-path examples/ner/output/data.spacy \
+  --output-path examples/ner/data/data.spacy \
   --topic-check \
   --append
 ```
@@ -86,23 +102,22 @@ list of all documents to filter and select for removal.
 
 ```bash
 spacylize validate \
-  --dataset examples/ner/output/data.spacy \
-  --output-folder examples/ner/output \
-  --prompt-config examples/ner/input/prompt.yaml \
-  --task ner \
+  --dataset examples/ner/data/data.spacy \
+  --output-folder examples/ner/reports \
+  --prompt-config examples/ner/prompt.yaml \
   --open
 ```
 
-Optional: `--prompt-config` (flags labels that are not configured), `--task` (default: from the prompt
-config, or detected), `--open` (opens the report in the browser).
+Optional: `--prompt-config` (flags labels that are not configured), `--open` (opens the report in the
+browser).
 
 **3. Clean**: remove the documents selected in the report (the report shows this command).
 
 ```bash
 spacylize clean \
-  --dataset examples/ner/output/data.spacy \
+  --dataset examples/ner/data/data.spacy \
   --remove 3,7,12 \
-  --output examples/ner/output/clean.spacy
+  --output examples/ner/data/clean.spacy
 ```
 
 Optional: `--output` (writes a new file; by default the dataset is overwritten after asking).
@@ -113,8 +128,8 @@ The numbers refer to the validated dataset, so run `validate` again before selec
 
 ```bash
 spacylize split \
-  --input examples/ner/output/clean.spacy \
-  --output-folder examples/ner/output/splits \
+  --input examples/ner/data/clean.spacy \
+  --output-folder examples/ner/data/splits \
   --split train=0.8 --split dev=0.1 --split test=0.1 \
   --seed 42
 ```
@@ -122,19 +137,29 @@ spacylize split \
 Each `--split NAME=FRACTION` writes `<output-folder>/<NAME>.spacy`; use as many as you need, the
 fractions must sum to 1. Default: `train=0.8`, `dev=0.2`.
 
-**5. Train and evaluate** (planned, not implemented yet):
+**5. Train** a spaCy pipeline with spaCy's own trainer. The dev set picks the best model.
 
 ```bash
 spacylize train \
-  --train-data examples/ner/output/splits/train.spacy \
-  --base-model en_core_web_sm \
-  --output-model examples/ner/output/model \
-  --n-iter 100 \
-  --dropout 0.3
+  --train examples/ner/data/splits/train.spacy \
+  --dev examples/ner/data/splits/dev.spacy \
+  --output examples/ner/model
+```
 
+The output folder holds `model-best/` and `model-last/`, the full spaCy config used (`config.cfg`) and a
+run record (`run.json`: versions, data hashes, scores). To rerun a training or tune it, edit the config
+and pass it back with `--config examples/ner/model/config.cfg`; the seed is in the config.
+
+Optional: `--config` (a spaCy training config; by default one is generated for the task),
+`--base-model` (fine-tune a spaCy model, e.g. `en_core_web_sm`, or a model folder; if the model is not
+installed, spacylize offers to download it; it keeps its own labels), `--gpu-id` (default -1, the CPU).
+
+**6. Evaluate** (planned, not implemented yet):
+
+```bash
 spacylize evaluate \
-  --model examples/ner/output/model \
-  --data examples/ner/output/splits/test.spacy
+  --model examples/ner/model/model-best \
+  --data examples/ner/data/splits/test.spacy
 ```
 
 ## More examples
