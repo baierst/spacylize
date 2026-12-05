@@ -116,6 +116,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -272,15 +273,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.train_data"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.train_data</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.base_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.base_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.output_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.output_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.n_iter"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.n_iter</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.dropout"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.dropout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.task"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.scores"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.__init__"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.run"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="evaluator.html">Model Evaluation</a><ul>
@@ -327,18 +328,17 @@ to generate, validate, clean, split, train, and evaluate SpaCy NER datasets
 using LLM-powered data generation.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="spacylize.cli.generate_data">
-<span class="sig-prename descclassname"><span class="pre">spacylize.cli.</span></span><span class="sig-name descname"><span class="pre">generate_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">llm_config_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt_config_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('data/output.spacy')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">append</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/cli.html#generate_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.cli.generate_data" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">spacylize.cli.</span></span><span class="sig-name descname"><span class="pre">generate_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">llm_config_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt_config_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('data/output.spacy')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">topic_check</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">append</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/cli.html#generate_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.cli.generate_data" title="Link to this definition"></a></dt>
 <dd><p>Generates training data using an LLM based on a prompt configuration.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>llm_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691f82e90&gt;</em><em>]</em>)</p></li>
-<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x74169210cb10&gt;</em><em>]</em>)</p></li>
-<li><p><strong>task</strong> (<em>Annotated</em><em>[</em><em>str</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x74169204bbd0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>n_samples</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7416920ab610&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x74169201a550&gt;</em><em>]</em>)</p></li>
-<li><p><strong>topic_check</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741693f5b910&gt;</em><em>]</em>)</p></li>
-<li><p><strong>append</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691f62810&gt;</em><em>]</em>)</p></li>
+<li><p><strong>llm_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e244c5dd0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e23298a90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>n_samples</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e24bfb190&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e232e3610&gt;</em><em>]</em>)</p></li>
+<li><p><strong>topic_check</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e46d8c850&gt;</em><em>]</em>)</p></li>
+<li><p><strong>append</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e23312190&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -349,16 +349,15 @@ using LLM-powered data generation.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="spacylize.cli.validate_dataset">
-<span class="sig-prename descclassname"><span class="pre">spacylize.cli.</span></span><span class="sig-name descname"><span class="pre">validate_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_dashboard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt_config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/cli.html#validate_dataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.cli.validate_dataset" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">spacylize.cli.</span></span><span class="sig-name descname"><span class="pre">validate_dataset</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">open_dashboard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt_config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/cli.html#validate_dataset"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.cli.validate_dataset" title="Link to this definition"></a></dt>
 <dd><p>CLI entry point for validating a SpaCy dataset.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691c68b10&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691c69510&gt;</em><em>]</em>)</p></li>
-<li><p><strong>task</strong> (<em>Annotated</em><em>[</em><em>str</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741692043fd0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>open_dashboard</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x74169201a810&gt;</em><em>]</em>)</p></li>
-<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691d5b390&gt;</em><em>]</em>)</p></li>
+<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22da8f50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22da8710&gt;</em><em>]</em>)</p></li>
+<li><p><strong>open_dashboard</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22d940d0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22d94d10&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -374,9 +373,9 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691d5b510&gt;</em><em>]</em>)</p></li>
-<li><p><strong>remove</strong> (<em>Annotated</em><em>[</em><em>str</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691d5b590&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741693762390&gt;</em><em>]</em>)</p></li>
+<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee4390&gt;</em><em>]</em>)</p></li>
+<li><p><strong>remove</strong> (<em>Annotated</em><em>[</em><em>str</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee6c50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee6b50&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -392,10 +391,10 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_file</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691ca93d0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691caab90&gt;</em><em>]</em>)</p></li>
-<li><p><strong>splits</strong> (<em>Annotated</em><em>[</em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691caae10&gt;</em><em>]</em>)</p></li>
-<li><p><strong>seed</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691caac90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>input_file</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee7d50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee7b50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>splits</strong> (<em>Annotated</em><em>[</em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee7950&gt;</em><em>]</em>)</p></li>
+<li><p><strong>seed</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee5ad0&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -406,15 +405,17 @@ using LLM-powered data generation.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="spacylize.cli.train_pipeline">
-<span class="sig-prename descclassname"><span class="pre">spacylize.cli.</span></span><span class="sig-name descname"><span class="pre">train_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'en_core_web_sm'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('models/trained_model')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dropout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/cli.html#train_pipeline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.cli.train_pipeline" title="Link to this definition"></a></dt>
-<dd><dl class="field-list simple">
+<span class="sig-prename descclassname"><span class="pre">spacylize.cli.</span></span><span class="sig-name descname"><span class="pre">train_pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dev_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">PosixPath('model')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gpu_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/cli.html#train_pipeline"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.cli.train_pipeline" title="Link to this definition"></a></dt>
+<dd><p>CLI entry point for training a SpaCy pipeline.</p>
+<dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>train_data</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691caa090&gt;</em><em>]</em>)</p></li>
-<li><p><strong>base_model</strong> (<em>Annotated</em><em>[</em><em>str</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691caaf50&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_model</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691ca8e90&gt;</em><em>]</em>)</p></li>
-<li><p><strong>n_iter</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691ca9590&gt;</em><em>]</em>)</p></li>
-<li><p><strong>dropout</strong> (<em>Annotated</em><em>[</em><em>float</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691ca9a90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>train_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee5250&gt;</em><em>]</em>)</p></li>
+<li><p><strong>dev_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee5350&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee4d90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee53d0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>base_model</strong> (<em>Annotated</em><em>[</em><em>str</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee4ad0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>gpu_id</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22ee65d0&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -429,8 +430,8 @@ using LLM-powered data generation.</p>
 <dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691ca9990&gt;</em><em>]</em>)</p></li>
-<li><p><strong>eval_data</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x741691ca9b90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>model_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22d9cc50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>eval_data</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x7b5e22d9f710&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>

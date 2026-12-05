@@ -116,6 +116,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -272,15 +273,15 @@
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.train_data"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.train_data</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.base_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.base_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.output_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.output_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.n_iter"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.n_iter</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.dropout"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.dropout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.task"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.scores"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.__init__"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.run"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="evaluator.html">Model Evaluation</a><ul>
@@ -321,73 +322,59 @@
              
   <section id="module-spacylize.trainer">
 <span id="model-training"></span><h1>Model Training<a class="headerlink" href="#module-spacylize.trainer" title="Link to this heading"></a></h1>
-<p>Model training module for training SpaCy NER models.</p>
-<p>This module provides functionality to train and fine-tune SpaCy models
-using generated or custom training data.</p>
+<p>Model training module.</p>
+<p>Trains a spaCy pipeline with spaCy’s own config system and trainer. Every run
+saves the full config and a run record next to the model, so it can be
+reproduced or tuned.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">spacylize.trainer.</span></span><span class="sig-name descname"><span class="pre">ModelTrainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_iter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dropout</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#ModelTrainer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.ModelTrainer" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">spacylize.trainer.</span></span><span class="sig-name descname"><span class="pre">ModelTrainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dev_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gpu_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#ModelTrainer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.ModelTrainer" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>Trainer for SpaCy NER models.</p>
-<p>Trains or fine-tunes a SpaCy model using provided training data with
-configurable hyperparameters.</p>
+<p>Train a spaCy pipeline for the task of the training data.</p>
+<p>The output folder holds <code class="docutils literal notranslate"><span class="pre">config.cfg</span></code> (the full config used), <code class="docutils literal notranslate"><span class="pre">run.json</span></code>
+(versions, data hashes and scores), and spaCy’s <code class="docutils literal notranslate"><span class="pre">model-best</span></code> and
+<code class="docutils literal notranslate"><span class="pre">model-last</span></code>. Pass the saved <code class="docutils literal notranslate"><span class="pre">config.cfg</span></code> back with <code class="docutils literal notranslate"><span class="pre">config_path</span></code> to
+rerun or tune a training.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>train_data</strong> (<em>Path</em>)</p></li>
-<li><p><strong>base_model</strong> (<em>str</em>)</p></li>
-<li><p><strong>output_model</strong> (<em>Path</em>)</p></li>
-<li><p><strong>n_iter</strong> (<em>int</em>)</p></li>
-<li><p><strong>dropout</strong> (<em>float</em>)</p></li>
+<li><p><strong>train_path</strong> (<em>Path</em><em> | </em><em>str</em>)</p></li>
+<li><p><strong>dev_path</strong> (<em>Path</em><em> | </em><em>str</em>)</p></li>
+<li><p><strong>output_path</strong> (<em>Path</em><em> | </em><em>str</em>)</p></li>
+<li><p><strong>config_path</strong> (<em>Path</em><em> | </em><em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>base_model</strong> (<em>str</em><em> | </em><em>None</em>)</p></li>
+<li><p><strong>gpu_id</strong> (<em>int</em>)</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py attribute">
-<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.train_data">
-<span class="sig-name descname"><span class="pre">train_data</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.train_data" title="Link to this definition"></a></dt>
-<dd><p>Path to the training dataset (.spacy file).</p>
+<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.task">
+<span class="sig-name descname"><span class="pre">task</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.task" title="Link to this definition"></a></dt>
+<dd><p>The detected task, ‘ner’ or ‘textcat’, filled by <a class="reference internal" href="#spacylize.trainer.ModelTrainer.run" title="spacylize.trainer.ModelTrainer.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.base_model">
-<span class="sig-name descname"><span class="pre">base_model</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.base_model" title="Link to this definition"></a></dt>
-<dd><p>Name of the base SpaCy model to train/fine-tune.</p>
+<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.scores">
+<span class="sig-name descname"><span class="pre">scores</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.scores" title="Link to this definition"></a></dt>
+<dd><p>Scores of the best model on the dev set, filled by <a class="reference internal" href="#spacylize.trainer.ModelTrainer.run" title="spacylize.trainer.ModelTrainer.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>.</p>
 </dd></dl>
 
-<dl class="py attribute">
-<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.output_model">
-<span class="sig-name descname"><span class="pre">output_model</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.output_model" title="Link to this definition"></a></dt>
-<dd><p>Path where the trained model will be saved.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.n_iter">
-<span class="sig-name descname"><span class="pre">n_iter</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.n_iter" title="Link to this definition"></a></dt>
-<dd><p>Number of training iterations.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.dropout">
-<span class="sig-name descname"><span class="pre">dropout</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.dropout" title="Link to this definition"></a></dt>
-<dd><p>Dropout rate during training for regularization.</p>
-</dd></dl>
-
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This class is not yet fully implemented.</p>
-</div>
 <dl class="py method">
 <dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_iter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dropout</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#ModelTrainer.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.ModelTrainer.__init__" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">train_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dev_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gpu_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#ModelTrainer.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.ModelTrainer.__init__" title="Link to this definition"></a></dt>
 <dd><p>Initialize the ModelTrainer.</p>
+<p>The task (‘ner’ or ‘textcat’) is detected from the training data.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>train_data</strong> (<em>Path</em>) – Path to the training data file (.spacy).</p></li>
-<li><p><strong>base_model</strong> (<em>str</em>) – Base SpaCy model name (e.g., ‘en_core_web_sm’).</p></li>
-<li><p><strong>output_model</strong> (<em>Path</em>) – Path to save the trained model.</p></li>
-<li><p><strong>n_iter</strong> (<em>int</em>) – Number of training iterations.</p></li>
-<li><p><strong>dropout</strong> (<em>float</em>) – Dropout rate (0.0-1.0) for regularization.</p></li>
+<li><p><strong>train_path</strong> (<em>Path</em><em> | </em><em>str</em>) – Training data (.spacy).</p></li>
+<li><p><strong>dev_path</strong> (<em>Path</em><em> | </em><em>str</em>) – Dev data (.spacy), used to pick the best model.</p></li>
+<li><p><strong>output_path</strong> (<em>Path</em><em> | </em><em>str</em>) – Folder for the model, config and run record.</p></li>
+<li><p><strong>config_path</strong> (<em>Path</em><em> | </em><em>str</em><em> | </em><em>None</em>) – spaCy training config (.cfg). A default config for the
+task is generated if None.</p></li>
+<li><p><strong>base_model</strong> (<em>str</em><em> | </em><em>None</em>) – Installed spaCy model name or model path to fine-tune.
+Trains a new pipeline if None.</p></li>
+<li><p><strong>gpu_id</strong> (<em>int</em>) – GPU to train on, -1 for the CPU.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -399,18 +386,56 @@ configurable hyperparameters.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#ModelTrainer.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.ModelTrainer.run" title="Link to this definition"></a></dt>
-<dd><p>Run the training process.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This method is not yet implemented.</p>
-</div>
+<dd><p>Train the pipeline and write the config and run record.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>None</p>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Path of the best model.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Path</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – If the task cannot be detected, train and dev data have
+    different tasks, or the base model has no component for the task.</p>
 </dd>
 </dl>
 </dd></dl>
 
+<dl class="py property">
+<dt class="sig sig-object py" id="spacylize.trainer.ModelTrainer.main_score">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">main_score</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#spacylize.trainer.ModelTrainer.main_score" title="Link to this definition"></a></dt>
+<dd><p>The main dev score of the best model (F-score for NER, macro F for textcat).</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spacylize.trainer.is_model_available">
+<span class="sig-prename descclassname"><span class="pre">spacylize.trainer.</span></span><span class="sig-name descname"><span class="pre">is_model_available</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#is_model_available"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.is_model_available" title="Link to this definition"></a></dt>
+<dd><p>Whether <code class="docutils literal notranslate"><span class="pre">name</span></code> is an installed spaCy model package or a model folder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spacylize.trainer.install_model">
+<span class="sig-prename descclassname"><span class="pre">spacylize.trainer.</span></span><span class="sig-name descname"><span class="pre">install_model</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/trainer.html#install_model"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.trainer.install_model" title="Link to this definition"></a></dt>
+<dd><p>Download and install the spaCy model package that fits the installed spaCy.</p>
+<p>Uses pip if available, else uv (environments created by uv have no pip).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> (<em>str</em>)</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>None</p>
+</dd>
+</dl>
 </dd></dl>
 
 </section>

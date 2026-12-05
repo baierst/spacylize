@@ -115,6 +115,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -271,15 +272,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.train_data"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.train_data</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.base_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.base_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.output_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.output_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.n_iter"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.n_iter</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.dropout"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.dropout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.task"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.scores"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.__init__"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.run"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/evaluator.html">Model Evaluation</a><ul>
@@ -365,67 +366,86 @@ every sample, so samples vary. NER example:</p>
 </div>
 <p>For text classification, use <code class="docutils literal notranslate"><span class="pre">task:</span> <span class="pre">textcat</span></code> and <code class="docutils literal notranslate"><span class="pre">categories</span></code> (each with <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">description</span></code>, at
 least 2) instead of <code class="docutils literal notranslate"><span class="pre">entities</span></code>; samples rotate through the categories, so the dataset is balanced. Full
-examples: <code class="docutils literal notranslate"><span class="pre">examples/ner/input/prompt.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">examples/textcat/input/prompt.yaml</span></code>.</p>
+examples: <code class="docutils literal notranslate"><span class="pre">examples/ner/prompt.yaml</span></code> and <code class="docutils literal notranslate"><span class="pre">examples/textcat/prompt.yaml</span></code>.</p>
+</section>
+<section id="project-layout">
+<h2>Project layout<a class="headerlink" href="#project-layout" title="Link to this heading"></a></h2>
+<p>Keep everything for one model in one folder (the examples use this layout):</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>my-project/
+  llm.yaml          # LLM settings
+  prompt.yaml       # task, labels, domain, ...
+  train.cfg         # optional spaCy training config
+  data/             # data.spacy, clean.spacy, splits/{train,dev,test}.spacy
+  reports/          # validation reports
+  model/            # training output
+</pre></div>
+</div>
+<p>The task (<code class="docutils literal notranslate"><span class="pre">ner</span></code> or <code class="docutils literal notranslate"><span class="pre">textcat</span></code>) is set once, in <code class="docutils literal notranslate"><span class="pre">prompt.yaml</span></code>. <code class="docutils literal notranslate"><span class="pre">generate</span></code> reads it from there; the
+other commands detect it from the data.</p>
 </section>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
 <p><strong>1. Generate</strong> training data. The rendered prompts of one sample are saved next to the output for review.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>generate<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--llm-config-path<span class="w"> </span>examples/ner/input/llm.yaml<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--prompt-config-path<span class="w"> </span>examples/ner/input/prompt.yaml<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--task<span class="w"> </span>ner<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--llm-config-path<span class="w"> </span>examples/ner/llm.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-config-path<span class="w"> </span>examples/ner/prompt.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--n-samples<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output-path<span class="w"> </span>examples/ner/output/data.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-path<span class="w"> </span>examples/ner/data/data.spacy<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--topic-check<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--append
 </pre></div>
 </div>
-<p>Optional: <code class="docutils literal notranslate"><span class="pre">--n-samples</span></code> (default 10), <code class="docutils literal notranslate"><span class="pre">--output-path</span></code> (default <code class="docutils literal notranslate"><span class="pre">data/output.spacy</span></code>),
-<code class="docutils literal notranslate"><span class="pre">--topic-check</span></code> (scores each sample against the domain; needs <code class="docutils literal notranslate"><span class="pre">ollama</span> <span class="pre">pull</span> <span class="pre">nimble</span></code>), <code class="docutils literal notranslate"><span class="pre">--append</span></code>
-(adds to an existing file; by default it is overwritten after asking).</p>
+<p>Optional: <code class="docutils literal notranslate"><span class="pre">--n-samples</span></code> (default 10), <code class="docutils literal notranslate"><span class="pre">--output-path</span></code> (default <code class="docutils literal notranslate"><span class="pre">data/output.spacy</span></code>), <code class="docutils literal notranslate"><span class="pre">--topic-check</span></code>
+(scores each sample against the domain; needs <code class="docutils literal notranslate"><span class="pre">ollama</span> <span class="pre">pull</span> <span class="pre">nimble</span></code>), <code class="docutils literal notranslate"><span class="pre">--append</span></code> (adds to an existing
+file; by default it is overwritten after asking).</p>
 <p><strong>2. Validate</strong> the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
 the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup) and a
 list of all documents to filter and select for removal.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>validate<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--dataset<span class="w"> </span>examples/ner/output/data.spacy<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output-folder<span class="w"> </span>examples/ner/output<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--prompt-config<span class="w"> </span>examples/ner/input/prompt.yaml<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--task<span class="w"> </span>ner<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dataset<span class="w"> </span>examples/ner/data/data.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-folder<span class="w"> </span>examples/ner/reports<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-config<span class="w"> </span>examples/ner/prompt.yaml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--open
 </pre></div>
 </div>
-<p>Optional: <code class="docutils literal notranslate"><span class="pre">--prompt-config</span></code> (flags labels that are not configured), <code class="docutils literal notranslate"><span class="pre">--task</span></code> (default: from the
-prompt config, or detected), <code class="docutils literal notranslate"><span class="pre">--open</span></code> (opens the report in the browser).</p>
+<p>Optional: <code class="docutils literal notranslate"><span class="pre">--prompt-config</span></code> (flags labels that are not configured), <code class="docutils literal notranslate"><span class="pre">--open</span></code> (opens the report in the
+browser).</p>
 <p><strong>3. Clean</strong>: remove the documents selected in the report (the report shows this command).</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>clean<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--dataset<span class="w"> </span>examples/ner/output/data.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dataset<span class="w"> </span>examples/ner/data/data.spacy<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--remove<span class="w"> </span><span class="m">3</span>,7,12<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output<span class="w"> </span>examples/ner/output/clean.spacy
+<span class="w">  </span>--output<span class="w"> </span>examples/ner/data/clean.spacy
 </pre></div>
 </div>
 <p>Optional: <code class="docutils literal notranslate"><span class="pre">--output</span></code> (writes a new file; by default the dataset is overwritten after asking).</p>
 <p>The numbers refer to the validated dataset, so run <code class="docutils literal notranslate"><span class="pre">validate</span></code> again before selecting more.</p>
 <p><strong>4. Split</strong>: shuffle the dataset and split it into named sets.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>split<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--input<span class="w"> </span>examples/ner/output/clean.spacy<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output-folder<span class="w"> </span>examples/ner/output/splits<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>examples/ner/data/clean.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-folder<span class="w"> </span>examples/ner/data/splits<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--split<span class="w"> </span><span class="nv">train</span><span class="o">=</span><span class="m">0</span>.8<span class="w"> </span>--split<span class="w"> </span><span class="nv">dev</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span>--split<span class="w"> </span><span class="nv">test</span><span class="o">=</span><span class="m">0</span>.1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--seed<span class="w"> </span><span class="m">42</span>
 </pre></div>
 </div>
 <p>Each <code class="docutils literal notranslate"><span class="pre">--split</span> <span class="pre">NAME=FRACTION</span></code> writes <code class="docutils literal notranslate"><span class="pre">&lt;output-folder&gt;/&lt;NAME&gt;.spacy</span></code>; use as many as you need, the
 fractions must sum to 1. Default: <code class="docutils literal notranslate"><span class="pre">train=0.8</span></code>, <code class="docutils literal notranslate"><span class="pre">dev=0.2</span></code>.</p>
-<p><strong>5. Train and evaluate</strong> (planned, not implemented yet):</p>
+<p><strong>5. Train</strong> a spaCy pipeline with spaCy’s own trainer. The dev set picks the best model.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>train<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--train-data<span class="w"> </span>examples/ner/output/splits/train.spacy<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--base-model<span class="w"> </span>en_core_web_sm<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output-model<span class="w"> </span>examples/ner/output/model<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--n-iter<span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--dropout<span class="w"> </span><span class="m">0</span>.3
-
-spacylize<span class="w"> </span>evaluate<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--model<span class="w"> </span>examples/ner/output/model<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--data<span class="w"> </span>examples/ner/output/splits/test.spacy
+<span class="w">  </span>--train<span class="w"> </span>examples/ner/data/splits/train.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dev<span class="w"> </span>examples/ner/data/splits/dev.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>examples/ner/model
+</pre></div>
+</div>
+<p>The output folder holds <code class="docutils literal notranslate"><span class="pre">model-best/</span></code> and <code class="docutils literal notranslate"><span class="pre">model-last/</span></code>, the full spaCy config used (<code class="docutils literal notranslate"><span class="pre">config.cfg</span></code>) and
+a run record (<code class="docutils literal notranslate"><span class="pre">run.json</span></code>: versions, data hashes, scores). To rerun a training or tune it, edit the config
+and pass it back with <code class="docutils literal notranslate"><span class="pre">--config</span> <span class="pre">examples/ner/model/config.cfg</span></code>; the seed is in the config.</p>
+<p>Optional: <code class="docutils literal notranslate"><span class="pre">--config</span></code> (a spaCy training config; by default one is generated for the task),
+<code class="docutils literal notranslate"><span class="pre">--base-model</span></code> (fine-tune a spaCy model, e.g. <code class="docutils literal notranslate"><span class="pre">en_core_web_sm</span></code>, or a model folder; if the model is not
+installed, spacylize offers to download it; it keeps its own labels), <code class="docutils literal notranslate"><span class="pre">--gpu-id</span></code> (default -1, the CPU).</p>
+<p><strong>6. Evaluate</strong> (planned, not implemented yet):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>evaluate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--model<span class="w"> </span>examples/ner/model/model-best<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--data<span class="w"> </span>examples/ner/data/splits/test.spacy
 </pre></div>
 </div>
 </section>
@@ -471,6 +491,7 @@ spacylize<span class="w"> </span>evaluate<span class="w"> </span><span class="se
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -513,6 +534,8 @@ spacylize<span class="w"> </span>evaluate<span class="w"> </span><span class="se
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/evaluator.html">Model Evaluation</a><ul>

@@ -113,6 +113,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -269,15 +270,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.train_data"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.train_data</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.base_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.base_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.output_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.output_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.n_iter"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.n_iter</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.dropout"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.dropout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.task"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.scores"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.__init__"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.run"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/evaluator.html">Model Evaluation</a><ul>
@@ -363,20 +364,20 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">dataset_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
         <span class="n">output_folder</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span><span class="p">,</span>
-        <span class="n">task</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">prompt_config_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the DataValidator.</span>
 
+<span class="sd">        The task (&#39;ner&#39; or &#39;textcat&#39;) is detected from the annotations in the data.</span>
+
 <span class="sd">        Args:</span>
 <span class="sd">            dataset_path: Path to the SpaCy dataset file (.spacy) to validate.</span>
 <span class="sd">            output_folder: Directory where validation reports will be saved.</span>
-<span class="sd">            task: Optional task type (&#39;ner&#39; or &#39;textcat&#39;). Auto-detects if not specified.</span>
 <span class="sd">            prompt_config_path: Optional prompt config. If given, the dataset labels</span>
 <span class="sd">                are checked against the configured labels.</span>
 
 <span class="sd">        Raises:</span>
-<span class="sd">            ValueError: If the task is invalid or cannot be detected.</span>
+<span class="sd">            ValueError: If the task cannot be detected.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dataset_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dataset_path</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">output_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_folder</span><span class="p">)</span>
@@ -384,21 +385,10 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">prompt_config_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">config</span> <span class="o">=</span> <span class="n">load_structured_config</span><span class="p">(</span><span class="n">prompt_config_path</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">labels</span>
-            <span class="n">task</span> <span class="o">=</span> <span class="n">task</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">task</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">load_structured_config</span><span class="p">(</span><span class="n">prompt_config_path</span><span class="p">)</span><span class="o">.</span><span class="n">labels</span>
 
-        <span class="c1"># Auto-detect task if not specified</span>
-        <span class="k">if</span> <span class="n">task</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">docs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_docs</span><span class="p">()</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_detect_task</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Auto-detected task type: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">task</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">&quot;ner&quot;</span><span class="p">,</span> <span class="s2">&quot;textcat&quot;</span><span class="p">]:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;Unsupported task: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">. Must be &#39;ner&#39; or &#39;textcat&#39;.&quot;</span>
-                <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">detect_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_load_docs</span><span class="p">())</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Detected task type: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
         <span class="n">dataset_name</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dataset_path</span><span class="o">.</span><span class="n">stem</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">json_path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">output_folder</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">dataset_name</span><span class="si">}</span><span class="s2">_report.json&quot;</span>
@@ -417,18 +407,13 @@
 
 <span class="sd">        Returns:</span>
 <span class="sd">            dict: Path of each written report, under &quot;json&quot;, &quot;png&quot; and &quot;html&quot;.</span>
-
-<span class="sd">        Raises:</span>
-<span class="sd">            ValueError: If the task type is not supported.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">docs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_docs</span><span class="p">()</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">==</span> <span class="s2">&quot;ner&quot;</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_validate_ner</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">==</span> <span class="s2">&quot;textcat&quot;</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_validate_textcat</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Unsupported task: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_validate_textcat</span><span class="p">(</span><span class="n">docs</span><span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">&quot;json&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">json_path</span><span class="p">,</span> <span class="s2">&quot;png&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">png_path</span><span class="p">,</span> <span class="s2">&quot;html&quot;</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">html_path</span><span class="p">}</span></div>
 
 
@@ -543,36 +528,6 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">doc_bin</span> <span class="o">=</span> <span class="n">DocBin</span><span class="p">()</span><span class="o">.</span><span class="n">from_disk</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dataset_path</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">doc_bin</span><span class="o">.</span><span class="n">get_docs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">nlp</span><span class="o">.</span><span class="n">vocab</span><span class="p">))</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_detect_task</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Auto-detect task type from the dataset.</span>
-
-<span class="sd">        Args:</span>
-<span class="sd">            docs: List of SpaCy Doc objects.</span>
-
-<span class="sd">        Returns:</span>
-<span class="sd">            str: Detected task type (&#39;ner&#39; or &#39;textcat&#39;).</span>
-
-<span class="sd">        Raises:</span>
-<span class="sd">            ValueError: If task cannot be detected.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">docs</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Dataset is empty, cannot detect task type&quot;</span><span class="p">)</span>
-
-        <span class="c1"># Check first document</span>
-        <span class="n">first_doc</span> <span class="o">=</span> <span class="n">docs</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-
-        <span class="c1"># Check for NER entities</span>
-        <span class="k">if</span> <span class="n">first_doc</span><span class="o">.</span><span class="n">ents</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;ner&quot;</span>
-
-        <span class="c1"># Check for text classification categories</span>
-        <span class="k">if</span> <span class="n">first_doc</span><span class="o">.</span><span class="n">cats</span><span class="p">:</span>
-            <span class="k">return</span> <span class="s2">&quot;textcat&quot;</span>
-
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">&quot;Could not detect task type. Dataset appears to have no entities or categories.&quot;</span>
-        <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_summary</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Compute summary statistics for a list of values.</span>

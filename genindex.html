@@ -113,6 +113,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -269,15 +270,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.train_data"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.train_data</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.base_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.base_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.output_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.output_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.n_iter"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.n_iter</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.dropout"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.dropout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.task"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.scores"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.__init__"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.run"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/evaluator.html">Model Evaluation</a><ul>
@@ -328,6 +329,7 @@
  | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
  | <a href="#H"><strong>H</strong></a>
+ | <a href="#I"><strong>I</strong></a>
  | <a href="#J"><strong>J</strong></a>
  | <a href="#L"><strong>L</strong></a>
  | <a href="#M"><strong>M</strong></a>
@@ -387,8 +389,6 @@
 <h2 id="B">B</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.base_model">base_model (spacylize.trainer.ModelTrainer attribute)</a>
-</li>
       <li><a href="api/generator.html#spacylize.generator.DocumentBuilder.build">build() (spacylize.generator.DocumentBuilder static method)</a>
 
       <ul>
@@ -443,6 +443,8 @@
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/analysis.html#spacylize.analysis.detect_task">detect_task() (in module spacylize.analysis)</a>
+</li>
       <li><a href="api/analysis.html#spacylize.analysis.diversity">diversity() (in module spacylize.analysis)</a>
 </li>
       <li><a href="api/generator.html#spacylize.generator.DocumentBuilder">DocumentBuilder (class in spacylize.generator)</a>
@@ -455,8 +457,6 @@
         <li><a href="api/prompt_config.html#id24">(spacylize.prompt_config.TextCatStructuredConfig attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.TextCatStructuredConfig.domain">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.dropout">dropout (spacylize.trainer.ModelTrainer attribute)</a>
-</li>
       <li><a href="api/analysis.html#spacylize.analysis.duplicate_ids">duplicate_ids() (in module spacylize.analysis)</a>
 </li>
   </ul></td>
@@ -516,6 +516,18 @@
   </ul></td>
 </tr></table>
 
+<h2 id="I">I</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/trainer.html#spacylize.trainer.install_model">install_model() (in module spacylize.trainer)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/trainer.html#spacylize.trainer.is_model_available">is_model_available() (in module spacylize.trainer)</a>
+</li>
+  </ul></td>
+</tr></table>
+
 <h2 id="J">J</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -565,6 +577,8 @@
 <h2 id="M">M</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.main_score">main_score (spacylize.trainer.ModelTrainer property)</a>
+</li>
       <li><a href="api/llm.html#spacylize.llm.LLMClient.max_tokens">max_tokens (spacylize.llm.LLMClient attribute)</a>
 
       <ul>
@@ -640,16 +654,14 @@
 <h2 id="N">N</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
-      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.n_iter">n_iter (spacylize.trainer.ModelTrainer attribute)</a>
-</li>
       <li><a href="api/prompt_config.html#id18">name (spacylize.prompt_config.TextCatCategory attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.TextCatCategory.name">[1]</a>
 </li>
       <li><a href="api/generator.html#spacylize.generator.NERDocumentBuilder">NERDocumentBuilder (class in spacylize.generator)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/prompt_config.html#spacylize.prompt_config.NERExample">NERExample (class in spacylize.prompt_config)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/generator.html#spacylize.generator.NERParser">NERParser (class in spacylize.generator)</a>
 </li>
       <li><a href="api/prompt_config.html#spacylize.prompt_config.NERStructuredConfig">NERStructuredConfig (class in spacylize.prompt_config)</a>
@@ -667,8 +679,6 @@
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/validator.html#spacylize.validator.DataValidator.output_folder">output_folder (spacylize.validator.DataValidator attribute)</a>
-</li>
-      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.output_model">output_model (spacylize.trainer.ModelTrainer attribute)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -724,6 +734,8 @@
 <h2 id="S">S</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.scores">scores (spacylize.trainer.ModelTrainer attribute)</a>
+</li>
       <li>
     spacylize.analysis
 
@@ -827,6 +839,8 @@
       <ul>
         <li><a href="api/prompt_config.html#id22">(spacylize.prompt_config.TextCatStructuredConfig attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.TextCatStructuredConfig.task">[1]</a>
 </li>
+        <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.task">(spacylize.trainer.ModelTrainer attribute)</a>
+</li>
         <li><a href="api/validator.html#spacylize.validator.DataValidator.task">(spacylize.validator.DataValidator attribute)</a>
 </li>
       </ul></li>
@@ -848,10 +862,10 @@
         <li><a href="api/prompt_config.html#id20">(spacylize.prompt_config.TextCatExample attribute)</a>, <a href="api/prompt_config.html#spacylize.prompt_config.TextCatExample.text">[1]</a>
 </li>
       </ul></li>
-      <li><a href="api/prompt_config.html#spacylize.prompt_config.TextCatCategory">TextCatCategory (class in spacylize.prompt_config)</a>
-</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/prompt_config.html#spacylize.prompt_config.TextCatCategory">TextCatCategory (class in spacylize.prompt_config)</a>
+</li>
       <li><a href="api/generator.html#spacylize.generator.TextCatDocumentBuilder">TextCatDocumentBuilder (class in spacylize.generator)</a>
 </li>
       <li><a href="api/prompt_config.html#spacylize.prompt_config.TextCatExample">TextCatExample (class in spacylize.prompt_config)</a>
@@ -875,8 +889,6 @@
       <li><a href="api/llm.html#spacylize.llm.topic_score">topic_score() (in module spacylize.llm)</a>
 </li>
       <li><a href="api/cleaner.html#spacylize.cleaner.DataCleaner.total">total (spacylize.cleaner.DataCleaner attribute)</a>
-</li>
-      <li><a href="api/trainer.html#spacylize.trainer.ModelTrainer.train_data">train_data (spacylize.trainer.ModelTrainer attribute)</a>
 </li>
       <li><a href="api/cli.html#spacylize.cli.train_pipeline">train_pipeline() (in module spacylize.cli)</a>
 </li>

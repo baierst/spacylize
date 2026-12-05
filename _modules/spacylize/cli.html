@@ -113,6 +113,7 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/analysis.html">Validation Checks</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.detect_task"><code class="docutils literal notranslate"><span class="pre">detect_task()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.diversity"><code class="docutils literal notranslate"><span class="pre">diversity()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.label_quality"><code class="docutils literal notranslate"><span class="pre">label_quality()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
@@ -269,15 +270,15 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.train_data"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.train_data</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.base_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.base_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.output_model"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.output_model</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.n_iter"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.n_iter</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.dropout"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.dropout</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.task"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.scores"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.__init__"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.run"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../../api/evaluator.html">Model Evaluation</a><ul>
@@ -334,7 +335,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelEvaluator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.generator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataGenerator</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.splitter</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataSplitter</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelTrainer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.trainer</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelTrainer</span><span class="p">,</span> <span class="n">install_model</span><span class="p">,</span> <span class="n">is_model_available</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.validator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataValidator</span>
 
 <span class="n">app</span> <span class="o">=</span> <span class="n">typer</span><span class="o">.</span><span class="n">Typer</span><span class="p">(</span>
@@ -364,13 +365,6 @@
         <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
             <span class="s2">&quot;--prompt-config-path&quot;</span><span class="p">,</span>
             <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to the prompt configuration YAML file.&quot;</span><span class="p">,</span>
-        <span class="p">),</span>
-    <span class="p">],</span>
-    <span class="n">task</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="nb">str</span><span class="p">,</span>
-        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
-            <span class="s2">&quot;--task&quot;</span><span class="p">,</span>
-            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The SpaCy task (e.g., ner, textcat).&quot;</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">],</span>
     <span class="n">n_samples</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
@@ -414,7 +408,6 @@
     <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Prompt config path: </span><span class="si">{</span><span class="n">prompt_config_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
     <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Number of samples: </span><span class="si">{</span><span class="n">n_samples</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
     <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Output path: </span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-    <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Task: </span><span class="si">{</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">output_path</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">append</span><span class="p">:</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">confirm</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Are you sure you want to overwrite </span><span class="si">{</span><span class="n">output_path</span><span class="si">}</span><span class="s2">?&quot;</span><span class="p">,</span> <span class="n">abort</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -424,7 +417,6 @@
             <span class="n">prompt_config_path</span><span class="o">=</span><span class="n">prompt_config_path</span><span class="p">,</span>
             <span class="n">n_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">,</span>
             <span class="n">output_path</span><span class="o">=</span><span class="n">output_path</span><span class="p">,</span>
-            <span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">,</span>
             <span class="n">topic_check</span><span class="o">=</span><span class="n">topic_check</span><span class="p">,</span>
             <span class="n">append</span><span class="o">=</span><span class="n">append</span><span class="p">,</span>
         <span class="p">)</span>
@@ -463,14 +455,6 @@
             <span class="n">dir_okay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">],</span>
-    <span class="n">task</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
-            <span class="s2">&quot;--task&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;-t&quot;</span><span class="p">,</span>
-            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;The SpaCy task type (ner or textcat). Auto-detects if not specified.&quot;</span><span class="p">,</span>
-        <span class="p">),</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">open_dashboard</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="nb">bool</span><span class="p">,</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
@@ -498,7 +482,6 @@
         <span class="n">validator</span> <span class="o">=</span> <span class="n">DataValidator</span><span class="p">(</span>
             <span class="n">dataset_path</span><span class="o">=</span><span class="n">dataset</span><span class="p">,</span>
             <span class="n">output_folder</span><span class="o">=</span><span class="n">output_folder</span><span class="p">,</span>
-            <span class="n">task</span><span class="o">=</span><span class="n">task</span><span class="p">,</span>
             <span class="n">prompt_config_path</span><span class="o">=</span><span class="n">prompt_config_path</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">validator</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
@@ -630,43 +613,93 @@
 <a class="viewcode-back" href="../../api/cli.html#spacylize.cli.train_pipeline">[docs]</a>
 <span class="nd">@app</span><span class="o">.</span><span class="n">command</span><span class="p">(</span>
     <span class="n">name</span><span class="o">=</span><span class="s2">&quot;train&quot;</span><span class="p">,</span>
-    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Train a SpaCy pipeline with LLM-generated data.&quot;</span><span class="p">,</span>
+    <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Train a SpaCy pipeline; the config and a run record are saved with it.&quot;</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">train_pipeline</span><span class="p">(</span>
-    <span class="n">train_data</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+    <span class="n">train_path</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
         <span class="n">Path</span><span class="p">,</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
-            <span class="s2">&quot;--train-data&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;--train&quot;</span><span class="p">,</span>
             <span class="s2">&quot;-t&quot;</span><span class="p">,</span>
-            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to the SpaCy training data file (.spacy).&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Training data (.spacy).&quot;</span><span class="p">,</span>
+            <span class="n">exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">file_okay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">dir_okay</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
         <span class="p">),</span>
     <span class="p">],</span>
+    <span class="n">dev_path</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="n">Path</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">&quot;--dev&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;-d&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Dev data (.spacy), used to pick the best model.&quot;</span><span class="p">,</span>
+            <span class="n">exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">file_okay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">dir_okay</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">],</span>
+    <span class="n">output</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="n">Path</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">&quot;--output&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;-o&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Folder for the model, its config.cfg and run.json.&quot;</span><span class="p">,</span>
+            <span class="n">file_okay</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">dir_okay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;model&quot;</span><span class="p">),</span>
+    <span class="n">config_path</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">&quot;--config&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;-c&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;spaCy training config (.cfg), e.g. config.cfg of an earlier run. &quot;</span>
+            <span class="s2">&quot;A default config is generated if not given.&quot;</span><span class="p">,</span>
+            <span class="n">exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">file_okay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">dir_okay</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">base_model</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="nb">str</span><span class="p">,</span>
+        <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
             <span class="s2">&quot;--base-model&quot;</span><span class="p">,</span>
             <span class="s2">&quot;-b&quot;</span><span class="p">,</span>
-            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Base SpaCy model to train/fine-tune.&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;spaCy model or model path to fine-tune, e.g. en_core_web_sm &quot;</span>
+            <span class="s2">&quot;(offers to download it if missing). Trains a new pipeline if not &quot;</span>
+            <span class="s2">&quot;given.&quot;</span><span class="p">,</span>
         <span class="p">),</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="s2">&quot;en_core_web_sm&quot;</span><span class="p">,</span>
-    <span class="n">output_model</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="n">Path</span><span class="p">,</span>
-        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
-            <span class="s2">&quot;--output-model&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;-o&quot;</span><span class="p">,</span>
-            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to save the trained SpaCy pipeline.&quot;</span><span class="p">,</span>
-        <span class="p">),</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;models/trained_model&quot;</span><span class="p">),</span>
-    <span class="n">n_iter</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="nb">int</span><span class="p">,</span> <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--n-iter&quot;</span><span class="p">,</span> <span class="s2">&quot;-n&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Number of training iterations.&quot;</span><span class="p">)</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="mi">100</span><span class="p">,</span>
-    <span class="n">dropout</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="nb">float</span><span class="p">,</span> <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--dropout&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Dropout rate during training.&quot;</span><span class="p">)</span>
-    <span class="p">]</span> <span class="o">=</span> <span class="mf">0.3</span><span class="p">,</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">gpu_id</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">int</span><span class="p">,</span> <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--gpu-id&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;GPU to train on, -1 for the CPU.&quot;</span><span class="p">)</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    CLI entry point for training a SpaCy pipeline.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">base_model</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_model_available</span><span class="p">(</span><span class="n">base_model</span><span class="p">):</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">confirm</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Base model &#39;</span><span class="si">{</span><span class="n">base_model</span><span class="si">}</span><span class="s2">&#39; is not installed. Download it now?&quot;</span><span class="p">,</span>
+            <span class="n">abort</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">install_model</span><span class="p">(</span><span class="n">base_model</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[Error] </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">output</span><span class="o">.</span><span class="n">exists</span><span class="p">()</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">output</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()):</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">confirm</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Are you sure you want to overwrite </span><span class="si">{</span><span class="n">output</span><span class="si">}</span><span class="s2">?&quot;</span><span class="p">,</span> <span class="n">abort</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">trainer</span> <span class="o">=</span> <span class="n">ModelTrainer</span><span class="p">(</span><span class="n">train_data</span><span class="p">,</span> <span class="n">base_model</span><span class="p">,</span> <span class="n">output_model</span><span class="p">,</span> <span class="n">n_iter</span><span class="p">,</span> <span class="n">dropout</span><span class="p">)</span>
-        <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+        <span class="n">trainer</span> <span class="o">=</span> <span class="n">ModelTrainer</span><span class="p">(</span>
+            <span class="n">train_path</span><span class="p">,</span> <span class="n">dev_path</span><span class="p">,</span> <span class="n">output</span><span class="p">,</span> <span class="n">config_path</span><span class="p">,</span> <span class="n">base_model</span><span class="p">,</span> <span class="n">gpu_id</span>
+        <span class="p">)</span>
+        <span class="n">best</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best model: </span><span class="si">{</span><span class="n">best</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">trainer</span><span class="o">.</span><span class="n">main_score</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Dev score (</span><span class="si">{</span><span class="n">trainer</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">trainer</span><span class="o">.</span><span class="n">main_score</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Config: </span><span class="si">{</span><span class="n">output</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;config.cfg&#39;</span><span class="si">}</span><span class="s2">, run record: </span><span class="si">{</span><span class="n">output</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="s1">&#39;run.json&#39;</span><span class="si">}</span><span class="s2">&quot;</span>
+        <span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[Error] </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
         <span class="k">raise</span> <span class="n">typer</span><span class="o">.</span><span class="n">Exit</span><span class="p">(</span><span class="n">code</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span></div>
