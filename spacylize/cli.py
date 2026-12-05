@@ -377,16 +377,41 @@ def train_pipeline(
 )
 def evaluate_model(
     model_path: Annotated[
-        Path, typer.Option("--model", "-m", help="Path to the trained SpaCy model.")
-    ],
-    eval_data: Annotated[
         Path,
-        typer.Option("--data", "-d", help="Path to the evaluation data (.spacy)."),
+        typer.Option(
+            "--model",
+            "-m",
+            help="Trained model, e.g. model/model-best.",
+            exists=True,
+            file_okay=False,
+        ),
     ],
+    data_path: Annotated[
+        Path,
+        typer.Option(
+            "--data",
+            "-d",
+            help="Annotated data to evaluate on (.spacy), e.g. the test split.",
+            exists=True,
+            dir_okay=False,
+        ),
+    ],
+    output_folder: Annotated[
+        Path,
+        typer.Option("--output-folder", "-o", help="Folder for the JSON report."),
+    ] = Path("reports"),
 ) -> None:
+    """
+    CLI entry point for evaluating a trained SpaCy pipeline.
+    """
     try:
-        evaluator = ModelEvaluator(model_path, eval_data)
-        evaluator.run()
+        evaluator = ModelEvaluator(model_path, data_path, output_folder)
+        report = evaluator.run()
+        typer.echo(f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}")
+        rows = {**evaluator.scores["labels"], "overall": evaluator.scores["overall"]}
+        for label, s in rows.items():
+            typer.echo(f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}")
+        typer.echo(f"Report: {report}")
     except Exception as e:
         typer.echo(f"[Error] {e}")
         raise typer.Exit(code=1)
