@@ -154,13 +154,17 @@ Optional: `--config` (a spaCy training config; by default one is generated for t
 `--base-model` (fine-tune a spaCy model, e.g. `en_core_web_sm`, or a model folder; if the model is not
 installed, spacylize offers to download it; it keeps its own labels), `--gpu-id` (default -1, the CPU).
 
-**6. Evaluate** (planned, not implemented yet):
+**6. Evaluate** the model on the test set, which training has not seen. This prints precision, recall and
+F1 per label and overall, and writes them to `<output-folder>/<data>_eval.json`.
 
 ```bash
 spacylize evaluate \
   --model examples/ner/model/model-best \
-  --data examples/ner/data/splits/test.spacy
+  --data examples/ner/data/splits/test.spacy \
+  --output-folder examples/ner/reports
 ```
+
+Optional: `--output-folder` (default `reports`).
 
 ## More examples
 

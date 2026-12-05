@@ -242,33 +242,38 @@ def test_train_command_asks_before_overwriting(tmp_path):
         mock_trainer.assert_not_called()
 
 
-def test_evaluate_command():
+def test_evaluate_command(tmp_path):
+    model, data = tmp_path / "model-best", tmp_path / "test.spacy"
+    model.mkdir()
+    data.touch()
+
     with patch("spacylize.cli.ModelEvaluator") as mock_evaluator:
         instance = mock_evaluator.return_value
+        instance.run.return_value = tmp_path / "reports" / "test_eval.json"
+        instance.scores = {
+            "overall": {"p": 0.8, "r": 0.6, "f": 0.686},
+            "labels": {"COLOR": {"p": 0.8, "r": 0.6, "f": 0.686}},
+        }
 
         result = runner.invoke(
-            app,
-            [
-                "evaluate",
-                "--model",
-                "model/",
-                "--data",
-                "eval.spacy",
-            ],
+            app, ["evaluate", "-m", str(model), "-d", str(data), "-o", str(tmp_path)]
         )
 
-        assert result.exit_code == 0
-        instance.run.assert_called_once()
+    assert result.exit_code == 0
+    mock_evaluator.assert_called_once_with(model, data, tmp_path)
+    assert "COLOR" in result.output
+    assert "0.686" in result.output
 
 
-def test_evaluate_command_error_exits_cleanly():
+def test_evaluate_command_error_exits_cleanly(tmp_path):
+    model, data = tmp_path / "model-best", tmp_path / "test.spacy"
+    model.mkdir()
+    data.touch()
+
     with patch("spacylize.cli.ModelEvaluator") as mock_evaluator:
         mock_evaluator.return_value.run.side_effect = RuntimeError("boom")
 
-        result = runner.invoke(
-            app,
-            ["evaluate", "--model", "model/", "--data", "eval.spacy"],
-        )
+        result = runner.invoke(app, ["evaluate", "-m", str(model), "-d", str(data)])
 
         assert result.exit_code == 1
         assert "[Error] boom" in result.output

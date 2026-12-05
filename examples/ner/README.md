@@ -65,6 +65,11 @@ spacylize train \
   --dev examples/ner/data/splits/dev.spacy \
   --output examples/ner/model \
   --base-model en_core_web_sm
+
+spacylize evaluate \
+  --model examples/ner/model/model-best \
+  --data examples/ner/data/splits/test.spacy \
+  --output-folder examples/ner/reports
 ```
 
 `--base-model en_core_web_sm` fine-tunes spaCy's small English pipeline (spacylize offers to download it);
