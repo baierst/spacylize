@@ -1,12 +1,13 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 import spacy
 from spacy.cli.init_config import init_config
 from spacy.tokens import DocBin
 
-from spacylize.trainer import ModelTrainer
+from spacylize.trainer import ModelTrainer, install_model, is_model_available
 
 COLORS = ["red", "blue", "green", "black", "white"]
 
@@ -159,6 +160,25 @@ def test_train_and_dev_tasks_must_match(tmp_path: Path):
 
     with pytest.raises(ValueError, match="dev data is textcat"):
         trainer.run()
+
+
+def test_is_model_available(tmp_path: Path):
+    assert is_model_available(str(tmp_path))
+    assert not is_model_available("no_such_spacy_model")
+
+
+def test_install_model_installs_matching_wheel():
+    with (
+        patch("spacylize.trainer.get_latest_version", return_value="3.8.0"),
+        patch("spacylize.trainer.subprocess.run") as mock_run,
+    ):
+        install_model("en_core_web_sm")
+
+    cmd = mock_run.call_args.args[0]
+    assert cmd[-1].endswith(
+        "en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+    )
+    assert "install" in cmd
 
 
 def test_rerun_with_saved_config(tmp_path: Path):

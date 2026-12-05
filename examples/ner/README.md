@@ -63,8 +63,12 @@ spacylize split \
 spacylize train \
   --train examples/ner/data/splits/train.spacy \
   --dev examples/ner/data/splits/dev.spacy \
-  --output examples/ner/model
+  --output examples/ner/model \
+  --base-model en_core_web_sm
 ```
+
+`--base-model en_core_web_sm` fine-tunes spaCy's small English pipeline (spacylize offers to download it);
+leave it out to train a new pipeline from scratch.
 
 ## Expected Output Format
 

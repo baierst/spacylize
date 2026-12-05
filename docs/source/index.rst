@@ -149,8 +149,8 @@ a run record (``run.json``: versions, data hashes, scores). To rerun a training 
 and pass it back with ``--config examples/ner/model/config.cfg``; the seed is in the config.
 
 Optional: ``--config`` (a spaCy training config; by default one is generated for the task),
-``--base-model`` (fine-tune an installed spaCy model, e.g. ``en_core_web_sm`` after
-``python -m spacy download en_core_web_sm``; it keeps its own labels), ``--gpu-id`` (default -1, the CPU).
+``--base-model`` (fine-tune a spaCy model, e.g. ``en_core_web_sm``, or a model folder; if the model is not
+installed, spacylize offers to download it; it keeps its own labels), ``--gpu-id`` (default -1, the CPU).
 
 **6. Evaluate** (planned, not implemented yet):
 

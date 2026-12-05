@@ -15,7 +15,7 @@ from spacylize.cleaner import DataCleaner
 from spacylize.evaluator import ModelEvaluator
 from spacylize.generator import DataGenerator
 from spacylize.splitter import DataSplitter
-from spacylize.trainer import ModelTrainer
+from spacylize.trainer import ModelTrainer, install_model, is_model_available
 from spacylize.validator import DataValidator
 
 app = typer.Typer(
@@ -331,8 +331,9 @@ def train_pipeline(
         typer.Option(
             "--base-model",
             "-b",
-            help="Installed spaCy model or model path to fine-tune, e.g. "
-            "en_core_web_sm. Trains a new pipeline if not given.",
+            help="spaCy model or model path to fine-tune, e.g. en_core_web_sm "
+            "(offers to download it if missing). Trains a new pipeline if not "
+            "given.",
         ),
     ] = None,
     gpu_id: Annotated[
@@ -342,6 +343,16 @@ def train_pipeline(
     """
     CLI entry point for training a SpaCy pipeline.
     """
+    if base_model and not is_model_available(base_model):
+        typer.confirm(
+            f"Base model '{base_model}' is not installed. Download it now?",
+            abort=True,
+        )
+        try:
+            install_model(base_model)
+        except Exception as e:
+            typer.echo(f"[Error] {e}")
+            raise typer.Exit(code=1)
     if output.exists() and any(output.iterdir()):
         typer.confirm(f"Are you sure you want to overwrite {output}?", abort=True)
     try:

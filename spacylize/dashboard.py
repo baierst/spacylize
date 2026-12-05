@@ -41,10 +41,15 @@ def write_dashboard(
     conflicts = {
         c["text"]: c["labels"] for c in report["quality"]["labels"].get("conflicts", [])
     }
+    # The clean command writes clean.spacy next to the dataset (as in the README);
+    # a dataset that is already clean.spacy is overwritten (clean asks first)
+    dataset = Path(report["dataset"]["path"])
+    clean_path = dataset.with_name("clean.spacy")
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR), autoescape=True)
     page = env.get_template("dashboard.html.jinja2").render(
         report=report,
-        name=Path(report["dataset"]["path"]).name,
+        name=dataset.name,
+        clean_path=str(clean_path) if clean_path != dataset else None,
         charts=charts,
         counts=Counter(issue for names in issues.values() for issue in names),
         rows=[

@@ -6,13 +6,21 @@ reproduced or tuned.
 """
 
 import hashlib
+import importlib
+import importlib.util
 import json
 import platform
+import shutil
+import subprocess
+import sys
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
+from urllib.parse import urljoin
 
 import spacy
+from spacy import about
+from spacy.cli.download import get_latest_version, get_model_filename
 from spacy.cli.init_config import init_config
 from spacy.cli.train import train
 from spacy.tokens import Doc, DocBin
@@ -164,6 +172,28 @@ class ModelTrainer:
         (self.output_path / "run.json").write_text(
             json.dumps(record, indent=2), encoding="utf8"
         )
+
+
+def is_model_available(name: str) -> bool:
+    """Whether ``name`` is an installed spaCy model package or a model folder."""
+    return Path(name).exists() or spacy.util.is_package(name)
+
+
+def install_model(name: str) -> None:
+    """Download and install the spaCy model package that fits the installed spaCy.
+
+    Uses pip if available, else uv (environments created by uv have no pip).
+    """
+    filename = get_model_filename(name, get_latest_version(name))
+    url = urljoin(about.__download_url__ + "/", filename)
+    if importlib.util.find_spec("pip"):
+        installer = [sys.executable, "-m", "pip", "install"]
+    elif shutil.which("uv"):
+        installer = ["uv", "pip", "install", "--python", sys.executable]
+    else:
+        raise RuntimeError(f"Cannot install '{name}': neither pip nor uv is available.")
+    subprocess.run([*installer, url], check=True)
+    importlib.invalidate_caches()
 
 
 def _load_docs(path: Path) -> list[Doc]:

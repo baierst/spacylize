@@ -162,7 +162,10 @@ def test_train_command(tmp_path):
     dev_file.touch()
     output = tmp_path / "model"
 
-    with patch("spacylize.cli.ModelTrainer") as mock_trainer:
+    with (
+        patch("spacylize.cli.ModelTrainer") as mock_trainer,
+        patch("spacylize.cli.is_model_available", return_value=True),
+    ):
         instance = mock_trainer.return_value
         instance.run.return_value = output / "model-best"
         instance.main_score = 0.8
@@ -189,6 +192,29 @@ def test_train_command(tmp_path):
     )
     instance.run.assert_called_once()
     assert "Dev score (ner): 0.800" in result.output
+
+
+def test_train_command_offers_to_download_base_model(tmp_path):
+    train_file, dev_file = tmp_path / "train.spacy", tmp_path / "dev.spacy"
+    train_file.touch()
+    dev_file.touch()
+    args = ["train", "-t", str(train_file), "-d", str(dev_file)]
+    args += ["-o", str(tmp_path / "model"), "-b", "en_core_web_sm"]
+
+    with (
+        patch("spacylize.cli.ModelTrainer") as mock_trainer,
+        patch("spacylize.cli.is_model_available", return_value=False),
+        patch("spacylize.cli.install_model") as mock_install,
+    ):
+        # "n" aborts without installing or training
+        assert runner.invoke(app, args, input="n\n").exit_code == 1
+        mock_install.assert_not_called()
+        mock_trainer.assert_not_called()
+
+        mock_trainer.return_value.main_score = None
+        assert runner.invoke(app, args, input="y\n").exit_code == 0
+        mock_install.assert_called_once_with("en_core_web_sm")
+        mock_trainer.return_value.run.assert_called_once()
 
 
 def test_train_command_requires_dev(tmp_path):

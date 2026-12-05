@@ -121,7 +121,7 @@
   function update() {
     const ids = rows.filter((r) => r.querySelector("input").checked).map((r) => r.dataset.id);
     document.getElementById("cmd").textContent = ids.length
-      ? `spacylize clean --dataset ${ {{ dataset.path | tojson }} } --remove ${ids.join(",")}`
+      ? `spacylize clean --dataset ${ {{ dataset.path | tojson }} } --remove ${ids.join(",")}{% if clean_path %} --output ${ {{ clean_path | tojson }} }{% endif %}`
       : "Select documents to remove them.";
   }
 
