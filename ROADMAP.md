@@ -32,7 +32,7 @@ pipeline is trained on it.
 
 - ✅ Train/dev/test split (any number of named sets)
 - ✅ Training interface, with saved hyperparameters so runs can be reproduced
-- 📋 Evaluation with per-label metrics
+- ✅ Evaluation with per-label metrics
 - 📋 Feedback loop: evaluation points to weak labels and guides targeted data generation
 - 📋 Real-world reference datasets (labelled and unlabelled) for evaluation and comparison
 - 📋 Documentation for the CLI and the Python library, with a realistic end-to-end example

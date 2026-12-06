@@ -59,6 +59,11 @@ spacylize train \
   --train examples/textcat/data/splits/train.spacy \
   --dev examples/textcat/data/splits/dev.spacy \
   --output examples/textcat/model
+
+spacylize evaluate \
+  --model examples/textcat/model/model-best \
+  --data examples/textcat/data/splits/test.spacy \
+  --output-folder examples/textcat/reports
 ```
 
 ## Expected Output Format
