@@ -285,8 +285,8 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/evaluator.html">Model Evaluation</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator</span></code></a><ul>
-<li class="toctree-l3"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.model_path"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator.model_path</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.eval_data"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator.eval_data</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.task"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator.task</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.scores"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator.scores</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.__init__"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/evaluator.html#spacylize.evaluator.ModelEvaluator.run"><code class="docutils literal notranslate"><span class="pre">ModelEvaluator.run()</span></code></a></li>
 </ul>
@@ -442,12 +442,15 @@ and pass it back with <code class="docutils literal notranslate"><span class="pr
 <p>Optional: <code class="docutils literal notranslate"><span class="pre">--config</span></code> (a spaCy training config; by default one is generated for the task),
 <code class="docutils literal notranslate"><span class="pre">--base-model</span></code> (fine-tune a spaCy model, e.g. <code class="docutils literal notranslate"><span class="pre">en_core_web_sm</span></code>, or a model folder; if the model is not
 installed, spacylize offers to download it; it keeps its own labels), <code class="docutils literal notranslate"><span class="pre">--gpu-id</span></code> (default -1, the CPU).</p>
-<p><strong>6. Evaluate</strong> (planned, not implemented yet):</p>
+<p><strong>6. Evaluate</strong> the model on the test set, which training has not seen. This prints precision, recall and
+F1 per label and overall, and writes them to <code class="docutils literal notranslate"><span class="pre">&lt;output-folder&gt;/&lt;data&gt;_eval.json</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>evaluate<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--model<span class="w"> </span>examples/ner/model/model-best<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--data<span class="w"> </span>examples/ner/data/splits/test.spacy
+<span class="w">  </span>--data<span class="w"> </span>examples/ner/data/splits/test.spacy<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-folder<span class="w"> </span>examples/ner/reports
 </pre></div>
 </div>
+<p>Optional: <code class="docutils literal notranslate"><span class="pre">--output-folder</span></code> (default <code class="docutils literal notranslate"><span class="pre">reports</span></code>).</p>
 </section>
 <section id="more-examples">
 <h2>More examples<a class="headerlink" href="#more-examples" title="Link to this heading"></a></h2>
