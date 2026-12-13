@@ -60,6 +60,8 @@ constraints:
   - "Vary how values are written (e.g. 1TB / 1 TB / 1,000GB; 6.1-inch / 6.1\" / 6.1 inches)"
   - "Do NOT reuse the same entity text for different labels"
   - "Leave RAM, processor, battery and other specs unannotated (e.g. 16GB RAM, 5000mAh)"
+  - "Never invent an attribute the product does not have (e.g. no storage for headphones)"
+  - "Do not annotate words that just name an attribute (e.g. \"storage\", \"size\")"
   - "Write sizes in different ways, also with the inch sign (e.g. 14\", 6.7\")"
 
 # Few-shot examples. Cover the formats of real texts:

@@ -274,5 +274,5 @@ def test_render_prompt_lists_label_descriptions_and_annotates_every_mention():
 
     assert "- BRAND\n" in user
     assert "- MODEL: without the brand" in user
-    assert "Mention these where they fit the product:" in user
+    assert "Mention these where they fit the text:" in user
     assert "Annotate EVERY mention of ANY of the labels above" in user

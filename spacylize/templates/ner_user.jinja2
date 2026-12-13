@@ -12,11 +12,10 @@ Entity labels:
 
 {% endfor %}
 
-Mention these where they fit the product: {{ mention | join(", ") }}. Never invent an attribute the
-product does not have (e.g. no storage for headphones).
+Mention these where they fit the text: {{ mention | join(", ") }}. Never invent values that do not fit.
 Annotate EVERY mention of ANY of the labels above using the format [TEXT](LABEL), also when it is
-repeated or not in that list. Only annotate actual values, not words that just name an attribute
-(e.g. "storage", "size"). Leave everything else unannotated, and never use any other label.
+repeated or not in that list. Only annotate actual values, not words that just name a label.
+Leave everything else unannotated, and never use any other label.
 
 {% if examples %}
 Examples of correct format:
