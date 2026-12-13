@@ -23,6 +23,10 @@ dependencies = [
     "typer-slim>=0.20.0",
 ]
 
+[project.optional-dependencies]
+# Transformer models for train --transformer (adds PyTorch)
+transformers = ["spacy-transformers>=1.3.9"]
+
 [project.scripts]
 spacylize = "spacylize.cli:app"
 

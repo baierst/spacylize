@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import pytest
 from typer.testing import CliRunner
 
 from spacylize.cli import app
@@ -188,10 +189,33 @@ def test_train_command(tmp_path):
 
     assert result.exit_code == 0
     mock_trainer.assert_called_once_with(
-        train_file, dev_file, output, None, "en_core_web_sm", -1
+        train_file, dev_file, output, None, "en_core_web_sm", -1, False
     )
     instance.run.assert_called_once()
     assert "Dev score (ner): 0.800" in result.output
+
+
+@pytest.mark.parametrize(("gpu_available", "gpu_id"), [(True, 0), (False, -1)])
+def test_train_command_transformer_uses_a_gpu_if_available(
+    tmp_path, gpu_available, gpu_id
+):
+    train_file, dev_file = tmp_path / "train.spacy", tmp_path / "dev.spacy"
+    train_file.touch()
+    dev_file.touch()
+    output = tmp_path / "model"
+    args = ["train", "-t", str(train_file), "-d", str(dev_file), "-o", str(output)]
+
+    with (
+        patch("spacylize.cli.ModelTrainer") as mock_trainer,
+        patch("spacylize.cli.gpu_is_available", return_value=gpu_available),
+    ):
+        mock_trainer.return_value.main_score = None
+        result = runner.invoke(app, [*args, "--transformer"])
+
+    assert result.exit_code == 0
+    mock_trainer.assert_called_once_with(
+        train_file, dev_file, output, None, None, gpu_id, True
+    )
 
 
 def test_train_command_offers_to_download_base_model(tmp_path):
