@@ -285,6 +285,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.require_transformers"><code class="docutils literal notranslate"><span class="pre">require_transformers()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
@@ -343,6 +344,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Annotated</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">typer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">thinc.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">gpu_is_available</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.cleaner</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataCleaner</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacylize.evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">MIN_SUPPORT</span><span class="p">,</span> <span class="n">WEAK_MARGIN</span><span class="p">,</span> <span class="n">ModelEvaluator</span>
@@ -684,12 +686,29 @@
         <span class="p">),</span>
     <span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">gpu_id</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
-        <span class="nb">int</span><span class="p">,</span> <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span><span class="s2">&quot;--gpu-id&quot;</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">&quot;GPU to train on, -1 for the CPU.&quot;</span><span class="p">)</span>
+        <span class="nb">int</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">&quot;--gpu-id&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;GPU to train on, -1 for the CPU. With --transformer, a &quot;</span>
+            <span class="s2">&quot;GPU is used if available.&quot;</span><span class="p">,</span>
+        <span class="p">),</span>
     <span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+    <span class="n">transformer</span><span class="p">:</span> <span class="n">Annotated</span><span class="p">[</span>
+        <span class="nb">bool</span><span class="p">,</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">Option</span><span class="p">(</span>
+            <span class="s2">&quot;--transformer&quot;</span><span class="p">,</span>
+            <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Train a transformer model (roberta-base): more accurate on &quot;</span>
+            <span class="s2">&quot;real texts, much slower without a GPU. Needs the transformers &quot;</span>
+            <span class="s2">&quot;extra.&quot;</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">]</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">    CLI entry point for training a SpaCy pipeline.</span>
 <span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">transformer</span> <span class="ow">and</span> <span class="n">gpu_id</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span> <span class="ow">and</span> <span class="n">gpu_is_available</span><span class="p">():</span>
+        <span class="n">gpu_id</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="s2">&quot;Training the transformer on the GPU.&quot;</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">base_model</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">is_model_available</span><span class="p">(</span><span class="n">base_model</span><span class="p">):</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">confirm</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">&quot;Base model &#39;</span><span class="si">{</span><span class="n">base_model</span><span class="si">}</span><span class="s2">&#39; is not installed. Download it now?&quot;</span><span class="p">,</span>
@@ -704,7 +723,7 @@
         <span class="n">typer</span><span class="o">.</span><span class="n">confirm</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Are you sure you want to overwrite </span><span class="si">{</span><span class="n">output</span><span class="si">}</span><span class="s2">?&quot;</span><span class="p">,</span> <span class="n">abort</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">trainer</span> <span class="o">=</span> <span class="n">ModelTrainer</span><span class="p">(</span>
-            <span class="n">train_path</span><span class="p">,</span> <span class="n">dev_path</span><span class="p">,</span> <span class="n">output</span><span class="p">,</span> <span class="n">config_path</span><span class="p">,</span> <span class="n">base_model</span><span class="p">,</span> <span class="n">gpu_id</span>
+            <span class="n">train_path</span><span class="p">,</span> <span class="n">dev_path</span><span class="p">,</span> <span class="n">output</span><span class="p">,</span> <span class="n">config_path</span><span class="p">,</span> <span class="n">base_model</span><span class="p">,</span> <span class="n">gpu_id</span><span class="p">,</span> <span class="n">transformer</span>
         <span class="p">)</span>
         <span class="n">best</span> <span class="o">=</span> <span class="n">trainer</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
         <span class="n">typer</span><span class="o">.</span><span class="n">echo</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Best model: </span><span class="si">{</span><span class="n">best</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>

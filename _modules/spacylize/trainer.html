@@ -285,6 +285,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.require_transformers"><code class="docutils literal notranslate"><span class="pre">require_transformers()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
@@ -364,6 +365,9 @@
 <span class="c1"># The main score of each task in spaCy&#39;s evaluation</span>
 <span class="n">MAIN_SCORE</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;ner&quot;</span><span class="p">:</span> <span class="s2">&quot;ents_f&quot;</span><span class="p">,</span> <span class="s2">&quot;textcat&quot;</span><span class="p">:</span> <span class="s2">&quot;cats_score&quot;</span><span class="p">}</span>
 
+<span class="c1"># Package for transformer models, installed with the &quot;transformers&quot; extra</span>
+<span class="n">TRANSFORMERS_PACKAGE</span> <span class="o">=</span> <span class="s2">&quot;spacy_transformers&quot;</span>
+
 <span class="c1"># Early stopping of the generated default config: steps without a better dev</span>
 <span class="c1"># score. Synthetic dev data is easy, so longer training rarely helps.</span>
 <span class="n">PATIENCE</span> <span class="o">=</span> <span class="mi">800</span>
@@ -394,6 +398,7 @@
         <span class="n">config_path</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">base_model</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">gpu_id</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span>
+        <span class="n">transformer</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize the ModelTrainer.</span>
 
@@ -408,13 +413,24 @@
 <span class="sd">            base_model: Installed spaCy model name or model path to fine-tune.</span>
 <span class="sd">                Trains a new pipeline if None.</span>
 <span class="sd">            gpu_id: GPU to train on, -1 for the CPU.</span>
+<span class="sd">            transformer: Train a transformer model (roberta-base) instead of the</span>
+<span class="sd">                small default model: more accurate, much slower without a GPU.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            ValueError: If transformer is combined with a config or base model.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">transformer</span> <span class="ow">and</span> <span class="p">(</span><span class="n">config_path</span> <span class="ow">or</span> <span class="n">base_model</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">&quot;A transformer model is trained from a generated config; &quot;</span>
+                <span class="s2">&quot;it cannot be combined with a config or base model.&quot;</span>
+            <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">train_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">train_path</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">dev_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">dev_path</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">output_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_path</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">config_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">config_path</span> <span class="k">else</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">base_model</span> <span class="o">=</span> <span class="n">base_model</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">gpu_id</span> <span class="o">=</span> <span class="n">gpu_id</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">transformer</span> <span class="o">=</span> <span class="n">transformer</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">scores</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_base_version</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span></div>
@@ -462,6 +478,12 @@
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Load or generate the config, add the base model and the data paths.&quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">config_path</span><span class="p">:</span>
             <span class="n">config</span> <span class="o">=</span> <span class="n">spacy</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">config_path</span><span class="p">,</span> <span class="n">interpolate</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">transformer</span><span class="p">:</span>
+            <span class="n">require_transformers</span><span class="p">()</span>
+            <span class="n">config</span> <span class="o">=</span> <span class="n">init_config</span><span class="p">(</span>
+                <span class="n">lang</span><span class="o">=</span><span class="s2">&quot;en&quot;</span><span class="p">,</span> <span class="n">pipeline</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">],</span> <span class="n">optimize</span><span class="o">=</span><span class="s2">&quot;accuracy&quot;</span><span class="p">,</span> <span class="n">gpu</span><span class="o">=</span><span class="kc">True</span>
+            <span class="p">)</span>
+            <span class="n">config</span><span class="p">[</span><span class="s2">&quot;training&quot;</span><span class="p">][</span><span class="s2">&quot;patience&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">PATIENCE</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="n">config</span> <span class="o">=</span> <span class="n">init_config</span><span class="p">(</span><span class="n">lang</span><span class="o">=</span><span class="s2">&quot;en&quot;</span><span class="p">,</span> <span class="n">pipeline</span><span class="o">=</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">],</span> <span class="n">optimize</span><span class="o">=</span><span class="s2">&quot;efficiency&quot;</span><span class="p">)</span>
             <span class="n">config</span><span class="p">[</span><span class="s2">&quot;training&quot;</span><span class="p">][</span><span class="s2">&quot;patience&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">PATIENCE</span>
@@ -517,6 +539,22 @@
         <span class="p">}</span>
         <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">output_path</span> <span class="o">/</span> <span class="s2">&quot;run.json&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
             <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">record</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">&quot;utf8&quot;</span>
+        <span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="require_transformers">
+<a class="viewcode-back" href="../../api/trainer.html#spacylize.trainer.require_transformers">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">require_transformers</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Raise a helpful error if the package for transformer models is missing.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        RuntimeError: If spacy-transformers is not installed.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">if</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="n">TRANSFORMERS_PACKAGE</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+            <span class="s2">&quot;Transformer models need spacy-transformers: pip install &quot;</span>
+            <span class="s2">&quot;&#39;spacylize[transformers]&#39; (or uv sync --extra transformers).&quot;</span>
         <span class="p">)</span></div>
 
 

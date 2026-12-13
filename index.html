@@ -287,6 +287,7 @@
 <li class="toctree-l3"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer.main_score"><code class="docutils literal notranslate"><span class="pre">ModelTrainer.main_score</span></code></a></li>
 </ul>
 </li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.require_transformers"><code class="docutils literal notranslate"><span class="pre">require_transformers()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
@@ -355,6 +356,7 @@ a <code class="docutils literal notranslate"><span class="pre">.env</span></code
 <span class="nt">think</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">               </span><span class="c1"># optional; false makes gemma4 much faster</span>
 </pre></div>
 </div>
+<p>For <code class="docutils literal notranslate"><span class="pre">train</span> <span class="pre">--transformer</span></code>: <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--extra</span> <span class="pre">transformers</span></code> (adds PyTorch).</p>
 <p>For development: <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">sync</span> <span class="pre">--group</span> <span class="pre">dev</span></code>, then <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">ruff</span> <span class="pre">format</span> <span class="pre">--check</span> <span class="pre">.</span></code>, <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">ruff</span> <span class="pre">check</span> <span class="pre">.</span></code>, <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">mypy</span></code> and <code class="docutils literal notranslate"><span class="pre">uv</span> <span class="pre">run</span> <span class="pre">pytest</span></code>.</p>
 </section>
 <section id="prompt-configuration">
@@ -464,7 +466,9 @@ run record (<code class="docutils literal notranslate"><span class="pre">run.jso
 and pass it back with <code class="docutils literal notranslate"><span class="pre">--config</span> <span class="pre">examples/ner/model/config.cfg</span></code>; the seed is in the config.</p>
 <p>Optional: <code class="docutils literal notranslate"><span class="pre">--config</span></code> (a spaCy training config; by default one is generated for the task),
 <code class="docutils literal notranslate"><span class="pre">--base-model</span></code> (fine-tune a spaCy model, e.g. <code class="docutils literal notranslate"><span class="pre">en_core_web_sm</span></code>, or a model folder; if the model is not
-installed, spacylize offers to download it; it keeps its own labels), <code class="docutils literal notranslate"><span class="pre">--gpu-id</span></code> (default -1, the CPU).</p>
+installed, spacylize offers to download it; it keeps its own labels), <code class="docutils literal notranslate"><span class="pre">--transformer</span></code> (roberta-base: more
+accurate, much slower without a GPU; needs the <code class="docutils literal notranslate"><span class="pre">transformers</span></code> extra), <code class="docutils literal notranslate"><span class="pre">--gpu-id</span></code> (default -1, the CPU; with
+<code class="docutils literal notranslate"><span class="pre">--transformer</span></code>, a GPU is used if available).</p>
 <p><strong>7. Evaluate</strong> the model on the reference set. This prints the scores and errors per label and the weak
 labels, and writes them to <code class="docutils literal notranslate"><span class="pre">&lt;output-folder&gt;/&lt;data&gt;_eval.json</span></code>.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>evaluate<span class="w"> </span><span class="se">\</span>
@@ -564,6 +568,7 @@ to the reference set.</p>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/trainer.html">Model Training</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.ModelTrainer"><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.require_transformers"><code class="docutils literal notranslate"><span class="pre">require_transformers()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.is_model_available"><code class="docutils literal notranslate"><span class="pre">is_model_available()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/trainer.html#spacylize.trainer.install_model"><code class="docutils literal notranslate"><span class="pre">install_model()</span></code></a></li>
 </ul>
