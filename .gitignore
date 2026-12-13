@@ -218,3 +218,6 @@ examples/*/output/
 examples/*/data/
 examples/*/reports/
 examples/*/model/
+
+# Personal notes
+ideas.txt

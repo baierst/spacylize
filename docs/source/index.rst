@@ -83,6 +83,10 @@ per line, to read and correct by hand. Lines starting with ``#`` are comments.
    # textcat: the text and its category, separated by a tab
    A fast laptop with 16GB RAM.	Electronics
 
+The file suffix decides the format, so you can mix them (e.g. ``clean --dataset data.spacy --output clean.txt``).
+Use ``.spacy`` for generated data and ``.txt`` for data you check by hand: a ``.txt`` line holds no line breaks and
+only the top category, so multi-line texts and multi-label data need ``.spacy``.
+
 So you can use your own annotated data anywhere: for the reference set only, or also for dev and train.
 
 Project layout
