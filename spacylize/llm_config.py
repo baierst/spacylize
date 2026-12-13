@@ -26,8 +26,6 @@ class LLMConfig(BaseModel):
         max_tokens: Maximum number of tokens to generate.
         think: Optional switch for the model's thinking mode (e.g. false for
             Ollama models that think by default). Omitted if None.
-        topic_model: Local decision model for the topic check of ``generate``.
-        topic_api_base: Ollama server URL of the topic model.
     """
 
     model: str
@@ -35,8 +33,6 @@ class LLMConfig(BaseModel):
     api_base: str | None = None
     max_tokens: int = 1024
     think: bool | None = None
-    topic_model: str = "ollama/nimble"
-    topic_api_base: str = "http://localhost:11434"
 
     model_config = {"extra": "forbid"}
 

@@ -171,13 +171,7 @@ def test_train_command(tmp_path):
         instance = mock_trainer.return_value
         instance.run.return_value = output / "model-best"
         instance.task = "ner"
-        instance.dev_scores = {
-            "overall": {"p": 0.8, "r": 0.8, "f": 0.8},
-            "labels": {
-                "BRAND": {"p": 0.9, "r": 0.9, "f": 0.9},
-                "MODEL": {"p": 0.6, "r": 0.6, "f": 0.6},
-            },
-        }
+        instance.main_score = 0.8
 
         result = runner.invoke(
             app,
@@ -199,8 +193,7 @@ def test_train_command(tmp_path):
         train_file, dev_file, output, None, "en_core_web_sm", -1, False
     )
     instance.run.assert_called_once()
-    assert "Dev scores (ner)" in result.output
-    assert "0.600" in result.output
+    assert "Dev score (ner): 0.800" in result.output
 
 
 def test_train_command_offers_to_download_base_model(tmp_path):
@@ -221,7 +214,6 @@ def test_train_command_offers_to_download_base_model(tmp_path):
         mock_trainer.assert_not_called()
 
         mock_trainer.return_value.main_score = None
-        mock_trainer.return_value.dev_scores = None
         assert runner.invoke(app, args, input="y\n").exit_code == 0
         mock_install.assert_called_once_with("en_core_web_sm")
         mock_trainer.return_value.run.assert_called_once()
@@ -242,7 +234,6 @@ def test_train_command_transformer_uses_a_gpu_if_available(
         patch("spacylize.cli.gpu_is_available", return_value=gpu_available),
     ):
         mock_trainer.return_value.main_score = None
-        mock_trainer.return_value.dev_scores = None
         result = runner.invoke(app, [*args, "--transformer"])
 
     assert result.exit_code == 0
@@ -368,7 +359,7 @@ def test_generate_asks_before_overwriting(tmp_path):
 def test_annotate_command(tmp_path):
     texts = tmp_path / "texts.txt"
     texts.write_text("Apple iPhone\n")
-    output = tmp_path / "ref.txt"
+    output = tmp_path / "ref.spacy"
     args = [
         "annotate",
         "--input",
@@ -382,14 +373,14 @@ def test_annotate_command(tmp_path):
     ]
 
     with patch("spacylize.cli.DataAnnotator") as mock_annotator:
-        mock_annotator.return_value.to_check = [2, 5]
+        mock_annotator.return_value.skipped = [(2, "the LLM changed the text")]
         result = runner.invoke(app, args)
 
         assert result.exit_code == 0
         mock_annotator.assert_called_once_with(
             Path("llm.yaml"), Path("prompt.yaml"), texts, output
         )
-        assert "2 texts are marked '# CHECK'" in result.output
+        assert "Skipped line 2: the LLM changed the text" in result.output
 
         # An existing output is only overwritten after confirmation
         output.touch()

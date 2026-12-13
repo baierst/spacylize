@@ -95,7 +95,6 @@ def test_trains_ner_and_saves_config_and_run_record(tmp_path: Path):
     assert len(record["data"]["train"]["sha256"]) == 64
     assert record["scores"] == trainer.scores
     # Per-label dev scores come from model-best's meta.json
-    assert "COLOR" in trainer.dev_scores["labels"]
 
 
 def test_trains_textcat(tmp_path: Path):
@@ -118,7 +117,7 @@ def test_default_config_is_generated(tmp_path: Path):
         tmp_path / "model",
     )
     trainer.task = "ner"
-    config = trainer._build_config(trainer.train_path, trainer.dev_path)
+    config = trainer._build_config()
 
     assert config["nlp"]["pipeline"] == ["tok2vec", "ner"]
     assert config["paths"]["train"] == str(tmp_path / "train.spacy")
@@ -205,29 +204,6 @@ def test_rerun_with_saved_config(tmp_path: Path):
     assert (tmp_path / "rerun" / "config.cfg").read_text() == saved.read_text()
 
 
-def test_trains_on_txt_data(tmp_path: Path):
-    lines = [
-        f"The phone {i} comes in [{c}](COLOR) today." for i, c in enumerate(COLORS)
-    ]
-    (tmp_path / "train.txt").write_text("\n".join(lines * 2))
-    (tmp_path / "dev.txt").write_text("\n".join(lines[:2]))
-
-    trainer = ModelTrainer(
-        tmp_path / "train.txt",
-        tmp_path / "dev.txt",
-        tmp_path / "model",
-        config_path=short_config(tmp_path, "ner"),
-    )
-    trainer.run()
-
-    # The text files are converted for spaCy's trainer, next to the model
-    config = spacy.util.load_config(tmp_path / "model" / "config.cfg")
-    assert config["paths"]["train"] == str(tmp_path / "model" / "data" / "train.spacy")
-    record = json.loads((tmp_path / "model" / "run.json").read_text())
-    assert record["data"]["train"]["path"] == str(tmp_path / "train.txt")
-    assert record["data"]["train"]["docs"] == 10
-
-
 def transformer_trainer(tmp_path: Path) -> ModelTrainer:
     trainer = ModelTrainer(
         write_ner_data(tmp_path / "train.spacy"),
@@ -247,7 +223,7 @@ def test_transformer_requests_spacys_transformer_config(tmp_path: Path):
         patch("spacylize.trainer.require_transformers") as mock_require,
         patch("spacylize.trainer.init_config", return_value=config) as mock_init,
     ):
-        trainer._build_config(trainer.train_path, trainer.dev_path)
+        trainer._build_config()
 
     mock_require.assert_called_once()
     mock_init.assert_called_once_with(
@@ -260,7 +236,7 @@ def test_transformer_config(tmp_path: Path):
     pytest.importorskip("spacy_transformers")
     trainer = transformer_trainer(tmp_path)
 
-    config = trainer._build_config(trainer.train_path, trainer.dev_path)
+    config = trainer._build_config()
 
     assert config["nlp"]["pipeline"] == ["transformer", "ner"]
     assert config["components"]["transformer"]["model"]["name"] == "roberta-base"

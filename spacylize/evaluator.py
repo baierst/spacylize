@@ -11,11 +11,10 @@ from pathlib import Path
 
 import spacy
 from spacy.scorer import Scorer
-from spacy.tokens import Doc
+from spacy.tokens import Doc, DocBin
 from spacy.training import Example
 
 from spacylize.analysis import detect_task
-from spacylize.data import load_docs, top_category
 
 # A label is weak if it has at least MIN_SUPPORT examples in the data and an F1
 # at least WEAK_MARGIN below the overall F1. Fewer examples give unreliable scores.
@@ -45,7 +44,7 @@ class ModelEvaluator:
 
         Args:
             model_path: Path to the trained model, e.g. ``model/model-best``.
-            data_path: Annotated data to evaluate on (.spacy or .txt).
+            data_path: Annotated data to evaluate on (.spacy).
             output_folder: Folder for the report ``<data>_eval.json``.
         """
         self.model_path = model_path
@@ -64,18 +63,24 @@ class ModelEvaluator:
             Path of the JSON report.
         """
         nlp = spacy.load(self.model_path)
-        docs = load_docs(self.data_path, nlp)
+        docs = list(DocBin().from_disk(self.data_path).get_docs(nlp.vocab))
         self.task = detect_task(docs)
 
         # The model's prediction on the plain text, the annotated doc is the reference
         predicted = nlp.pipe(doc.text for doc in docs)
         examples = [Example(pred, doc) for pred, doc in zip(predicted, docs)]
-        self.scores = label_scores(Scorer(nlp).score(examples), self.task)
+        scores = Scorer(nlp).score(examples)
+
         if self.task == "ner":
+            overall = {k: scores[f"ents_{k}"] for k in "prf"}
+            per_label = scores["ents_per_type"]
             self.support = dict(Counter(e.label_ for doc in docs for e in doc.ents))
             self.errors = ner_errors(examples)
         else:
-            self.support = dict(Counter(top_category(doc) for doc in docs if doc.cats))
+            overall = {k: scores[f"cats_macro_{k}"] for k in "prf"}
+            per_label = scores["cats_f_per_type"]
+            self.support = dict(Counter(_top_category(doc) for doc in docs))
+        self.scores = {"overall": overall, "labels": per_label}
         self.weak_labels = weak_labels(self.scores, self.support)
 
         report = {
@@ -94,26 +99,6 @@ class ModelEvaluator:
         return path
 
 
-def label_scores(scores: dict, task: str) -> dict:
-    """Overall and per-label precision, recall and F1 from spaCy's scores.
-
-    Args:
-        scores: Scores from ``nlp.evaluate`` or the ``performance`` of a
-            trained model's meta.json.
-        task: 'ner' or 'textcat'.
-
-    Returns:
-        ``{"overall": {"p", "r", "f"}, "labels": {label: {"p", "r", "f"}}}``.
-    """
-    if task == "ner":
-        overall = {k: scores[f"ents_{k}"] for k in "prf"}
-        per_label = scores["ents_per_type"]
-    else:
-        overall = {k: scores[f"cats_macro_{k}"] for k in "prf"}
-        per_label = scores["cats_f_per_type"]
-    return {"overall": overall, "labels": per_label}
-
-
 def weak_labels(
     scores: dict,
     support: dict[str, int],
@@ -123,7 +108,7 @@ def weak_labels(
     """Labels clearly below the overall F1, weakest first.
 
     Args:
-        scores: Scores as returned by :func:`label_scores`.
+        scores: Overall and per-label scores, as in ``ModelEvaluator.scores``.
         support: Number of examples per label in the evaluated data.
         min_support: Labels with fewer examples are never weak (unreliable F1).
         margin: How far below the overall F1 a label must be.
@@ -175,3 +160,8 @@ def ner_errors(examples: list[Example]) -> dict[str, dict[str, int]]:
             if not any(g[0] < end and start < g[1] for g in gold):
                 errors[label]["spurious"] += 1
     return {label: dict(counts) for label, counts in errors.items()}
+
+
+def _top_category(doc: Doc) -> str:
+    """The category with the highest score of a textcat document."""
+    return max(doc.cats, key=lambda label: doc.cats[label])

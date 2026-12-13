@@ -20,11 +20,10 @@ source .venv/bin/activate
 spacylize --help
 ```
 
-The examples generate training data with the local model `gemma4` via [Ollama](https://ollama.com): start
-Ollama (the app, or `ollama serve`) and run `ollama pull gemma4`. Each LLM task has its own config, so
-you can use different models: `llm_generate.yaml` for `generate` and `llm_annotate.yaml` for `annotate`
-(the NER example uses OpenAI there). For a cloud model, set its API key (e.g. `OPENAI_API_KEY`) in your
-environment or a `.env` file.
+The examples generate data with the local model `gemma4` via [Ollama](https://ollama.com): start Ollama
+(the app, or `ollama serve`) and run `ollama pull gemma4`. Each LLM command has its own config
+(`llm_generate.yaml`, `llm_annotate.yaml`), so they can use different models. For a cloud model, set its API
+key (e.g. `OPENAI_API_KEY`) in your environment or a `.env` file.
 
 ```yaml
 # llm_generate.yaml
@@ -32,11 +31,9 @@ model: ollama_chat/gemma4  # any Ollama model: ollama_chat/<name>; or e.g. gpt-6
 api_base: http://localhost:11434
 max_tokens: 1024           # optional, default: 1024
 think: false               # optional; false makes gemma4 much faster
-topic_model: ollama/nimble # optional, model for generate --topic-check
 ```
 
-For transformer models (`train --transformer`): `uv sync --extra transformers` (or
-`pip install 'spacylize[transformers]'`), which adds PyTorch.
+For `train --transformer`: `uv sync --extra transformers` (adds PyTorch).
 
 For development: `uv sync --group dev`, then `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy` and `uv run pytest`.
 
@@ -67,30 +64,9 @@ examples:         # optional, few-shot examples
   - text: "The [Sony](BRAND) [WH-1000XM5](MODEL) in [Black](COLOR)."
 ```
 
-Every mention of a label is annotated, also of labels a sample was not asked to mention. Clear label
-descriptions and varied domains, tones and examples matter most for a model that works on real texts.
-
 For text classification, use `task: textcat` and `categories` (each with `name` and `description`, at least
 2) instead of `entities`; samples rotate through the categories, so the dataset is balanced. Full examples:
 `examples/ner/prompt.yaml` and `examples/textcat/prompt.yaml`.
-
-## Data files
-
-Every command reads and writes spaCy's binary format (`.spacy`) or a text file (`.txt`) with one document
-per line, to read and correct by hand. Lines starting with `#` are comments.
-
-```
-# NER: inline annotations
-The [Sony](BRAND) [WH-1000XM5](MODEL) in [Black](COLOR).
-# textcat: the text and its category, separated by a tab
-A fast laptop with 16GB RAM.	Electronics
-```
-
-The file suffix decides the format, so you can mix them (e.g. `clean --dataset data.spacy --output clean.txt`).
-Use `.spacy` for generated data and `.txt` for data you check by hand: a `.txt` line holds no line breaks and
-only the top category, so multi-line texts and multi-label data need `.spacy`.
-
-So you can use your own annotated data anywhere: for the reference set only, or also for dev and train.
 
 ## Project layout
 
@@ -101,7 +77,7 @@ my-project/
   llm_generate.yaml # LLM for generate
   llm_annotate.yaml # LLM for annotate
   prompt.yaml       # task, labels, domain, ...
-  reference.txt     # real texts, annotated and checked: the reference set to evaluate on
+  reference.spacy   # annotated real texts to evaluate on
   train.cfg         # optional spaCy training config
   data/             # data.spacy, clean.spacy, splits/{train,dev}.spacy
   reports/          # validation and evaluation reports
@@ -113,25 +89,23 @@ the other commands detect it from the data.
 
 ## Usage
 
-The model is trained on generated data and evaluated on a **reference set**: real texts that were not
-generated. Generated dev and test data come from the same LLM as the training data, so they hide whether the
-model works on real texts; in the NER example, a model scored 0.78 F1 on its generated dev data but 0.27 on
-real listings.
+The model is trained on generated data and evaluated on a **reference set** of real texts: generated
+test data comes from the same LLM as the training data and hides how the model does on real texts.
 
-**1. Reference set**: collect real texts (50-100 are enough, one per line), let an LLM annotate them, and
-check and correct the result by hand. Never train on it.
+**1. Reference set**: let an LLM annotate real texts (a `.txt` file, one per line, 50-100 are enough).
+Never train on it.
 
 ```bash
 spacylize annotate \
-  --input examples/ner/reference_texts.txt \
+  --input my_texts.txt \
   --llm-config-path examples/ner/llm_annotate.yaml \
   --prompt-config-path examples/ner/prompt.yaml \
-  --output-path examples/ner/data/reference.txt
+  --output-path examples/ner/data/reference.spacy
 ```
 
-Texts the LLM changed, or could not label, are marked with a `# CHECK` comment. A strong model, ideally
-another one than for `generate`, gives the best start. The NER example comes with a checked reference set,
-`examples/ner/reference.txt`, so you can skip this step there.
+Texts the LLM could not annotate are skipped and listed. Check the result with `validate` and remove
+wrong documents with `clean`. Ideally use another model than for `generate`. The NER example comes with a
+reference set, `examples/ner/reference.spacy`.
 
 **2. Generate** training data. The rendered prompts of one sample are saved next to the output for review.
 
@@ -144,10 +118,9 @@ spacylize generate \
   --topic-check
 ```
 
-Optional: `--n-samples` (default 10), `--output-path` (default `data/output.spacy`, or a `.txt` file),
+Optional: `--n-samples` (default 10), `--output-path` (default `data/output.spacy`),
 `--topic-check` (scores each sample against the domain; needs `ollama pull nimble`), `--append` (adds to an
-existing file; by default it is overwritten after asking). The samples are saved every 10 samples, so a
-stopped run keeps them.
+existing file; by default it is overwritten after asking).
 
 **3. Validate** the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
 the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup) and a
@@ -187,9 +160,8 @@ spacylize split \
   --seed 42
 ```
 
-Each `--split NAME=FRACTION` writes `<output-folder>/<NAME>.spacy` (`.txt` for a `.txt` input); use as many
-as you need, the fractions must sum to 1. Default: `train=0.8`, `dev=0.2`. The reference set replaces a
-generated test set.
+Each `--split NAME=FRACTION` writes `<output-folder>/<NAME>.spacy`; use as many as you need, the
+fractions must sum to 1. Default: `train=0.8`, `dev=0.2`.
 
 **6. Train** a spaCy pipeline with spaCy's own trainer. The dev set picks the best model.
 
@@ -207,33 +179,25 @@ and pass it back with `--config examples/ner/model/config.cfg`; the seed is in t
 
 Optional: `--config` (a spaCy training config; by default one is generated for the task),
 `--base-model` (fine-tune a spaCy model, e.g. `en_core_web_sm`, or a model folder; if the model is not
-installed, spacylize offers to download it; it keeps its own labels), `--transformer` (train a
-transformer model, roberta-base; needs the `transformers` extra, see Installation), `--gpu-id` (default -1,
-the CPU; with `--transformer`, a GPU is used if available, also Apple Silicon).
+installed, spacylize offers to download it; it keeps its own labels), `--transformer` (roberta-base: the
+most accurate, best on a GPU; needs the `transformers` extra), `--gpu-id` (default -1, the CPU; with
+`--transformer`, a GPU is used if available).
 
-Which model to train: a transformer is by far the most accurate on real texts, but training takes minutes to
-an hour on a GPU and much longer without one. Without a GPU, fine-tune `en_core_web_lg` (word vectors) or,
-for the fastest training, `en_core_web_sm`. In the NER example (200 generated samples), the reference F1 was
-0.72 with `en_core_web_sm`, 0.75 with `en_core_web_lg` and 0.83 with `--transformer`.
-
-**7. Evaluate** the model on the reference set. This prints precision, recall, F1 and the number of examples
-per label and overall, the errors per label (NER: missed, wrong boundaries, wrong label, spurious) and the weak
+**7. Evaluate** the model on the reference set. This prints the scores and errors per label and the weak
 labels, and writes them to `<output-folder>/<data>_eval.json`.
 
 ```bash
 spacylize evaluate \
   --model examples/ner/model/model-best \
-  --data examples/ner/reference.txt \
+  --data examples/ner/reference.spacy \
   --output-folder examples/ner/reports
 ```
 
 Optional: `--output-folder` (default `reports`).
 
-**8. Improve**: a weak label (at least 10 examples, F1 at least 0.1 below overall) usually needs a clearer
-description or better examples in `prompt.yaml`, not just more data. The errors show what to fix, e.g.
-wrong boundaries of MODEL: say what belongs to a model name and add an example in that format. Then
-generate more data (`--append` to the train split), train and evaluate again. Stop when the reference F1
-stops improving; with a small reference set, do only a few rounds, so the model is not tuned to it.
+**8. Improve**: for a weak label, sharpen its description or add examples in `prompt.yaml`; the errors
+show what to fix. Then generate, train and evaluate again. Do only a few rounds, so the model is not tuned
+to the reference set.
 
 ## More examples
 

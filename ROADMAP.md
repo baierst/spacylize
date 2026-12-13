@@ -34,7 +34,7 @@ pipeline is trained on it.
 - ✅ Training interface, with saved hyperparameters so runs can be reproduced
 - ✅ Evaluation with per-label metrics
 - ✅ Feedback loop: evaluation on a reference set points to weak labels and their errors, to improve the prompt config
-- ✅ Annotate provided texts with an LLM, e.g. real texts for a reference set; datasets as editable text files
+- ✅ Annotate provided texts with an LLM, e.g. real texts for a reference set
 - ✅ Reference set of realistic texts for the NER example (labelled, checked by hand)
 - 📋 Documentation for the CLI and the Python library, with a realistic end-to-end example
 - 📋 Release on PyPI

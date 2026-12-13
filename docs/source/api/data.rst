@@ -1,5 +1,5 @@
-Data Files
-==========
+Inline Annotations
+==================
 
 .. automodule:: spacylize.data
    :members:

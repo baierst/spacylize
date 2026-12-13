@@ -23,12 +23,10 @@ from spacy import about
 from spacy.cli.download import get_latest_version, get_model_filename
 from spacy.cli.init_config import init_config
 from spacy.cli.train import train
-from spacy.tokens import Doc
+from spacy.tokens import Doc, DocBin
 from thinc.api import Config
 
 from spacylize.analysis import detect_task
-from spacylize.data import load_docs, save_docs
-from spacylize.evaluator import label_scores
 
 # The main score of each task in spaCy's evaluation
 MAIN_SCORE = {"ner": "ents_f", "textcat": "cats_score"}
@@ -69,8 +67,8 @@ class ModelTrainer:
         The task ('ner' or 'textcat') is detected from the training data.
 
         Args:
-            train_path: Training data (.spacy or .txt).
-            dev_path: Dev data (.spacy or .txt), used to pick the best model.
+            train_path: Training data (.spacy).
+            dev_path: Dev data (.spacy), used to pick the best model.
             output_path: Folder for the model, config and run record.
             config_path: spaCy training config (.cfg). A default config for the
                 task is generated if None.
@@ -109,18 +107,15 @@ class ModelTrainer:
             ValueError: If the task cannot be detected, train and dev data have
                 different tasks, or the base model has no component for the task.
         """
-        train_docs = load_docs(self.train_path)
-        dev_docs = load_docs(self.dev_path)
+        train_docs = _load_docs(self.train_path)
+        dev_docs = _load_docs(self.dev_path)
         self.task = detect_task(train_docs)
         dev_task = detect_task(dev_docs)
         if dev_task != self.task:
             raise ValueError(f"Train data is {self.task} but dev data is {dev_task}.")
 
+        config = self._build_config()
         self.output_path.mkdir(parents=True, exist_ok=True)
-        config = self._build_config(
-            self._as_spacy(self.train_path, train_docs, "train"),
-            self._as_spacy(self.dev_path, dev_docs, "dev"),
-        )
         config_file = self.output_path / "config.cfg"
         config.to_disk(config_file)
 
@@ -137,27 +132,7 @@ class ModelTrainer:
         """The main dev score of the best model (F-score for NER, macro F for textcat)."""
         return self.scores.get(MAIN_SCORE.get(self.task, ""))
 
-    @property
-    def dev_scores(self) -> dict | None:
-        """Overall and per-label dev scores of the best model.
-
-        None if the config's ``score_weights`` leave out the per-label scores.
-        """
-        try:
-            return label_scores(self.scores, self.task)
-        except KeyError:
-            return None
-
-    def _as_spacy(self, path: Path, docs: list[Doc], name: str) -> Path:
-        """The data as a .spacy file for spaCy's trainer; a .txt file is converted.
-
-        The converted file is saved in the output folder as ``data/<name>.spacy``.
-        """
-        if path.suffix != ".txt":
-            return path
-        return save_docs(docs, self.output_path / "data" / f"{name}.spacy")
-
-    def _build_config(self, train_path: Path, dev_path: Path) -> Config:
+    def _build_config(self) -> Config:
         """Load or generate the config, add the base model and the data paths."""
         if self.config_path:
             config = spacy.util.load_config(self.config_path, interpolate=False)
@@ -193,8 +168,8 @@ class ModelTrainer:
             if base.vocab.vectors.shape[0]:
                 config["initialize"]["vectors"] = self.base_model
 
-        config["paths"]["train"] = str(train_path)
-        config["paths"]["dev"] = str(dev_path)
+        config["paths"]["train"] = str(self.train_path)
+        config["paths"]["dev"] = str(self.dev_path)
         return config
 
     def _write_run_record(self, n_train: int, n_dev: int) -> None:
@@ -258,6 +233,11 @@ def install_model(name: str) -> None:
         raise RuntimeError(f"Cannot install '{name}': neither pip nor uv is available.")
     subprocess.run([*installer, url], check=True)
     importlib.invalidate_caches()
+
+
+def _load_docs(path: Path) -> list[Doc]:
+    """Load the documents of a .spacy file."""
+    return list(DocBin().from_disk(path).get_docs(spacy.blank("en").vocab))
 
 
 def _file_record(path: Path, n_docs: int) -> dict:

@@ -100,19 +100,3 @@ def test_counts_ner_errors_per_label_and_type():
         "TYPE": {"wrong_label": 1, "spurious": 1},
         "COLOR": {"wrong_label": 1},
     }
-
-
-def test_evaluates_a_txt_reference_set(tmp_path: Path):
-    trainer = train_ner(tmp_path)
-    reference = tmp_path / "reference.txt"
-    reference.write_text("# reference\nThe phone 1 comes in [red](COLOR) today.\n")
-
-    evaluator = ModelEvaluator(
-        trainer.output_path / "model-best", reference, tmp_path / "reports"
-    )
-    report = json.loads(evaluator.run().read_text())
-
-    assert evaluator.support == {"COLOR": 1}
-    assert report["support"] == {"COLOR": 1}
-    # One example is too few for a weak label
-    assert report["weak_labels"] == []

@@ -60,8 +60,7 @@ def generate_data(
         typer.Option(
             "--output-path",
             "-o",
-            help="Path to save the generated data (.spacy, or .txt to read and "
-            "correct it by hand).",
+            help="Path to save the generated SpaCy data (.spacy format).",
         ),
     ] = Path("data/output.spacy"),
     topic_check: Annotated[
@@ -117,7 +116,7 @@ def annotate_data(
         typer.Option(
             "--input",
             "-i",
-            help="Text file with one text per line.",
+            help="Text file (.txt) with one text per line.",
             exists=True,
             dir_okay=False,
         ),
@@ -141,13 +140,12 @@ def annotate_data(
         typer.Option(
             "--output-path",
             "-o",
-            help="Where to write the annotated texts (.txt to correct by hand, "
-            "or .spacy).",
+            help="Where to write the annotated data (.spacy).",
         ),
-    ] = Path("data/annotated.txt"),
+    ] = Path("data/annotated.spacy"),
 ) -> None:
     """
-    Annotates texts with an LLM; correct the result by hand before using it.
+    Annotates texts with an LLM; check the result before using it.
     """
     if output_path.exists():
         typer.confirm(f"Are you sure you want to overwrite {output_path}?", abort=True)
@@ -156,13 +154,10 @@ def annotate_data(
             llm_config_path, prompt_config_path, input_path, output_path
         )
         annotator.run()
-        typer.echo(f"Annotated texts: {output_path}")
-        if annotator.to_check:
-            typer.echo(
-                f"{len(annotator.to_check)} texts are marked '# CHECK' for "
-                "annotating by hand."
-            )
-        typer.echo("Check and correct the annotations before using them.")
+        typer.echo(f"Annotated data: {output_path}")
+        for line, reason in annotator.skipped:
+            typer.echo(f"Skipped line {line}: {reason}")
+        typer.echo("Check the annotations (e.g. with validate) before using them.")
     except Exception as e:
         typer.echo(f"[Error] {e}")
         raise typer.Exit(code=1)
@@ -178,7 +173,7 @@ def validate_dataset(
         typer.Option(
             "--dataset",
             "-d",
-            help="Path to the dataset (.spacy or .txt) to validate.",
+            help="Path to the SpaCy dataset (.spacy) to validate.",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -241,7 +236,7 @@ def clean(
         typer.Option(
             "--dataset",
             "-d",
-            help="Path to the dataset (.spacy or .txt).",
+            help="Path to the SpaCy dataset (.spacy).",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -291,7 +286,7 @@ def split_dataset(
         typer.Option(
             "--input",
             "-i",
-            help="Path to the dataset (.spacy or .txt).",
+            help="Path to the SpaCy dataset (.spacy).",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -302,7 +297,7 @@ def split_dataset(
         typer.Option(
             "--output-folder",
             "-o",
-            help="Folder where the sets are written as <name>.spacy (or .txt).",
+            help="Folder where the sets are written as <name>.spacy.",
             file_okay=False,
             dir_okay=True,
         ),
@@ -351,7 +346,7 @@ def train_pipeline(
         typer.Option(
             "--train",
             "-t",
-            help="Training data (.spacy or .txt).",
+            help="Training data (.spacy).",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -362,7 +357,7 @@ def train_pipeline(
         typer.Option(
             "--dev",
             "-d",
-            help="Dev data (.spacy or .txt), used to pick the best model.",
+            help="Dev data (.spacy), used to pick the best model.",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -442,10 +437,7 @@ def train_pipeline(
         )
         best = trainer.run()
         typer.echo(f"Best model: {best}")
-        if trainer.dev_scores:
-            typer.echo(f"Dev scores ({trainer.task}):")
-            _print_scores(trainer.dev_scores)
-        elif trainer.main_score is not None:
+        if trainer.main_score is not None:
             typer.echo(f"Dev score ({trainer.task}): {trainer.main_score:.3f}")
         typer.echo(
             f"Config: {output / 'config.cfg'}, run record: {output / 'run.json'}"
@@ -475,8 +467,8 @@ def evaluate_model(
         typer.Option(
             "--data",
             "-d",
-            help="Annotated data to evaluate on (.spacy or .txt), ideally a "
-            "realistic reference set that was not generated.",
+            help="Annotated data to evaluate on (.spacy), ideally a reference "
+            "set of real texts.",
             exists=True,
             dir_okay=False,
         ),
@@ -492,7 +484,16 @@ def evaluate_model(
     try:
         evaluator = ModelEvaluator(model_path, data_path, output_folder)
         report = evaluator.run()
-        _print_scores(evaluator.scores, evaluator.support)
+        typer.echo(
+            f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}{'support':>10}"
+        )
+        support = {**evaluator.support, "overall": sum(evaluator.support.values())}
+        rows = {**evaluator.scores["labels"], "overall": evaluator.scores["overall"]}
+        for label, s in rows.items():
+            typer.echo(
+                f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}"
+                f"{support.get(label, 0):>10}"
+            )
         if evaluator.errors:
             typer.echo("\nErrors per label:")
             for label, counts in sorted(evaluator.errors.items()):
@@ -511,19 +512,6 @@ def evaluate_model(
     except Exception as e:
         typer.echo(f"[Error] {e}")
         raise typer.Exit(code=1)
-
-
-def _print_scores(scores: dict, support: dict[str, int] | None = None) -> None:
-    """Print precision, recall and F1 (and the support) per label and overall."""
-    header = f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}"
-    typer.echo(header + (f"{'support':>10}" if support is not None else ""))
-    rows = {**scores["labels"], "overall": scores["overall"]}
-    for label, s in rows.items():
-        line = f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}"
-        if support is not None:
-            n = sum(support.values()) if label == "overall" else support.get(label, 0)
-            line += f"{n:>10}"
-        typer.echo(line)
 
 
 if __name__ == "__main__":

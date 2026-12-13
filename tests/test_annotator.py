@@ -2,10 +2,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import spacy
+from spacy.tokens import DocBin
 
 from spacylize.annotator import DataAnnotator
-from spacylize.data import load_docs
 from spacylize.prompt_config import NERStructuredConfig, TextCatStructuredConfig
+
+
+def load(path: Path) -> list:
+    return list(DocBin().from_disk(path).get_docs(spacy.blank("en").vocab))
+
 
 NER_CONFIG = NERStructuredConfig(
     entities=["BRAND", {"name": "MODEL", "description": "model without brand"}],
@@ -41,7 +47,7 @@ def annotate(tmp_path: Path, config, texts: list[str], answers: list, output: st
     return annotator, client_cls.return_value
 
 
-def test_annotates_ner_and_marks_changed_texts(tmp_path: Path):
+def test_annotates_ner_and_skips_changed_texts(tmp_path: Path):
     annotator, llm = annotate(
         tmp_path,
         NER_CONFIG,
@@ -50,7 +56,7 @@ def test_annotates_ner_and_marks_changed_texts(tmp_path: Path):
             "[Apple](BRAND) [iPhone 15](MODEL) in [blue](COLOR)",
             "[Sony](BRAND) [Xperia 1 V](MODEL)",  # the LLM changed the text
         ],
-        "ref.txt",
+        "ref.spacy",
     )
 
     # The prompt has the label descriptions and the text, the comment is skipped
@@ -59,40 +65,33 @@ def test_annotates_ner_and_marks_changed_texts(tmp_path: Path):
     assert "Apple iPhone 15 in blue" in prompt
     assert llm.generate.call_count == 2
 
-    # Unconfigured labels are dropped, a changed text is kept to annotate by hand
-    assert (tmp_path / "ref.txt").read_text().splitlines() == [
-        "[Apple](BRAND) [iPhone 15](MODEL) in blue",
-        "# CHECK: annotate by hand (the LLM changed the text)",
-        "Sony Xperia 1",
+    # Unconfigured labels are dropped, a changed text is skipped (line 3: after
+    # the comment)
+    docs = load(tmp_path / "ref.spacy")
+    assert [[(e.text, e.label_) for e in doc.ents] for doc in docs] == [
+        [("Apple", "BRAND"), ("iPhone 15", "MODEL")]
     ]
-    assert annotator.to_check == [2]
-    assert len(load_docs(tmp_path / "ref.txt")) == 2
+    assert annotator.skipped == [(3, "the LLM changed the text")]
 
 
-def test_annotates_textcat_and_comments_out_unknown_categories(tmp_path: Path):
+def test_annotates_textcat_and_skips_unknown_categories(tmp_path: Path):
     annotator, _ = annotate(
         tmp_path,
         TEXTCAT_CONFIG,
         ["A fast laptop.", "Fresh bread.", "A red shirt."],
         ["tech", "FOOD.", "CLOTHING"],
-        "ref.txt",
+        "ref.spacy",
     )
 
-    assert (tmp_path / "ref.txt").read_text().splitlines() == [
-        "A fast laptop.\tTECH",
-        "Fresh bread.\tFOOD",
-        "# CHECK: annotate by hand (unknown category 'CLOTHING')",
-        "# A red shirt.\t<CATEGORY>",
-    ]
-    assert annotator.to_check == [3]
-    docs = load_docs(tmp_path / "ref.txt")
+    assert annotator.skipped == [(4, "unknown category 'CLOTHING'")]
+    docs = load(tmp_path / "ref.spacy")
     assert [doc.cats for doc in docs] == [
-        {"FOOD": 0.0, "TECH": 1.0},
-        {"FOOD": 1.0, "TECH": 0.0},
+        {"TECH": 1.0, "FOOD": 0.0},
+        {"TECH": 0.0, "FOOD": 1.0},
     ]
 
 
-def test_failed_calls_are_marked_and_three_in_a_row_abort(tmp_path: Path):
+def test_failed_calls_are_skipped_and_three_in_a_row_abort(tmp_path: Path):
     with pytest.raises(RuntimeError):
         annotate(
             tmp_path,
@@ -102,22 +101,22 @@ def test_failed_calls_are_marked_and_three_in_a_row_abort(tmp_path: Path):
             "ref.spacy",
         )
 
-    # The texts so far are saved; a .spacy file has only the annotated ones
-    docs = load_docs(tmp_path / "ref.spacy")
+    # The annotated texts so far are saved
+    docs = load(tmp_path / "ref.spacy")
     assert [doc.text for doc in docs] == ["Apple iPhone"]
 
 
 def test_saves_every_few_texts(tmp_path: Path):
-    output = tmp_path / "ref.txt"
+    output = tmp_path / "ref.spacy"
     saved = []
 
     def answer(prompt: str, system: str) -> str:
         # What is on disk while the run is still going
-        saved.append(len(load_docs(output)) if output.exists() else 0)
+        saved.append(len(load(output)) if output.exists() else 0)
         return "[Apple](BRAND) iPhone"
 
     with patch("spacylize.annotator.SAVE_EVERY", 2):
-        annotate(tmp_path, NER_CONFIG, ["Apple iPhone"] * 5, answer, "ref.txt")
+        annotate(tmp_path, NER_CONFIG, ["Apple iPhone"] * 5, answer, "ref.spacy")
 
     assert saved == [0, 0, 2, 2, 4]
-    assert len(load_docs(output)) == 5
+    assert len(load(output)) == 5

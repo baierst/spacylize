@@ -12,11 +12,10 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import spacy
 from loguru import logger
-from spacy.tokens import Doc
+from spacy.tokens import Doc, DocBin
 
 from spacylize import analysis
 from spacylize.dashboard import write_dashboard
-from spacylize.data import load_docs
 from spacylize.prompt_config import load_structured_config
 
 
@@ -199,7 +198,8 @@ class DataValidator:
         Returns:
             list: List of SpaCy Doc objects from the dataset.
         """
-        return load_docs(self.dataset_path, self.nlp)
+        doc_bin = DocBin().from_disk(self.dataset_path)
+        return list(doc_bin.get_docs(self.nlp.vocab))
 
     def _summary(self, values: list[int]) -> dict:
         """Compute summary statistics for a list of values.

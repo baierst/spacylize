@@ -8,14 +8,14 @@ import math
 import random
 from pathlib import Path
 
-from spacylize.data import load_docs, save_docs
+import spacy
+from spacy.tokens import DocBin
 
 
 class DataSplitter:
     """Shuffle a dataset and split it into named sets.
 
-    Each set is written to ``<output_folder>/<name>.spacy`` (or ``.txt`` for a
-    .txt dataset).
+    Each set is written to ``<output_folder>/<name>.spacy``.
 
     Attributes:
         counts: Number of documents per set, filled by :meth:`run`.
@@ -62,7 +62,8 @@ class DataSplitter:
         Returns:
             dict: Path of the written file per set name.
         """
-        docs = load_docs(self.dataset_path)
+        vocab = spacy.blank("en").vocab
+        docs = list(DocBin().from_disk(self.dataset_path).get_docs(vocab))
         random.Random(self.seed).shuffle(docs)
 
         self.output_folder.mkdir(parents=True, exist_ok=True)
@@ -77,10 +78,8 @@ class DataSplitter:
             # last set always ends at the last document, whatever the rounding.
             end = len(docs) if name == names[-1] else round(cumulative * len(docs))
             part = docs[start:end]
-            # Same format as the input, .spacy or .txt
-            paths[name] = save_docs(
-                part, self.output_folder / f"{name}{self.dataset_path.suffix}"
-            )
+            paths[name] = self.output_folder / f"{name}.spacy"
+            DocBin(docs=part, store_user_data=True).to_disk(paths[name])
             self.counts[name] = len(part)
             start = end
         return paths

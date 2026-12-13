@@ -15,9 +15,9 @@ import spacy
 import typer
 from loguru import logger
 from spacy.language import Language
-from spacy.tokens import Doc
+from spacy.tokens import Doc, DocBin
 
-from spacylize.data import load_docs, parse_inline, save_docs
+from spacylize.data import parse_inline
 from spacylize.llm import LLMClient, topic_score
 from spacylize.llm_config import load_llm_config
 from spacylize.prompt_config import (
@@ -213,8 +213,7 @@ class DataGenerator:
             llm_config_path: Path to the LLM configuration YAML file.
             prompt_config_path: Path to the prompt configuration YAML file.
             n_samples: Number of training samples to generate.
-            output_path: Where to save the dataset (.spacy, or .txt to read and
-                correct it by hand).
+            output_path: Path where the generated .spacy file will be saved.
             topic_check: Score each sample against the configured domain.
             append: Add the samples to an existing output file.
         """
@@ -235,8 +234,6 @@ class DataGenerator:
         )
 
         self.llm_client = llm_client
-        self.topic_model = llm_config.topic_model
-        self.topic_api_base = llm_config.topic_api_base
         self.prompt_config = prompt_config
         self.config = load_structured_config(prompt_config_path)
 
@@ -251,7 +248,7 @@ class DataGenerator:
 
         Generates n_samples of annotated text using the configured LLM,
         parses the annotations using task-specific parsers, and saves
-        the results to the output file. Failed samples are skipped (the run
+        the results to a SpaCy binary file. Failed samples are skipped (the run
         stops after 3 failures in a row). The samples are saved every
         SAVE_EVERY samples and at the end, so a stopped run keeps them.
         With topic_check, each sample then gets a topic score in doc.user_data.
@@ -264,7 +261,7 @@ class DataGenerator:
         docs = []
         existing = []
         if self.append and self.output_path.exists():
-            existing = load_docs(self.output_path, nlp)
+            existing = list(DocBin().from_disk(self.output_path).get_docs(nlp.vocab))
 
         # Get task-specific parser and builder
         parser_cls, builder_cls = TaskHandler.get_handler(self.task)
@@ -299,13 +296,17 @@ class DataGenerator:
                     doc.ents = [e for e in doc.ents if e.label_ in self.config.labels]
                     docs.append(doc)
                     if len(docs) % SAVE_EVERY == 0:
-                        save_docs(existing + docs, self.output_path)
+                        self._save(existing + docs)
 
             if self.topic_check:
                 self._check_topic(docs)
         finally:
-            save_docs(existing + docs, self.output_path)
+            self._save(existing + docs)
         return self.output_path
+
+    def _save(self, docs: list[Doc]) -> None:
+        """Write the documents to the output file."""
+        DocBin(docs=docs, store_user_data=True).to_disk(self.output_path)
 
     def _check_topic(self, docs: list[Doc]) -> None:
         """Store a topic score in doc.user_data for each document.
@@ -323,9 +324,7 @@ class DataGenerator:
         with typer.progressbar(docs, label="Checking topic") as bar:
             for doc in bar:
                 try:
-                    score = topic_score(
-                        doc.text, domain, self.topic_model, self.topic_api_base
-                    )
+                    score = topic_score(doc.text, domain)
                 # Any failure of the local model (not installed, not running, ...)
                 # skips the topic check instead of losing the generated samples.
                 except Exception as e:  # noqa: BLE001
