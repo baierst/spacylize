@@ -31,9 +31,6 @@ from spacylize.analysis import detect_task
 # The main score of each task in spaCy's evaluation
 MAIN_SCORE = {"ner": "ents_f", "textcat": "cats_score"}
 
-# Package for transformer models, installed with the "transformers" extra
-TRANSFORMERS_PACKAGE = "spacy_transformers"
-
 # Early stopping of the generated default config: steps without a better dev
 # score. Synthetic dev data is easy, so longer training rarely helps.
 PATIENCE = 800
@@ -60,7 +57,6 @@ class ModelTrainer:
         config_path: Path | str | None = None,
         base_model: str | None = None,
         gpu_id: int = -1,
-        transformer: bool = False,
     ) -> None:
         """Initialize the ModelTrainer.
 
@@ -75,24 +71,13 @@ class ModelTrainer:
             base_model: Installed spaCy model name or model path to fine-tune.
                 Trains a new pipeline if None.
             gpu_id: GPU to train on, -1 for the CPU.
-            transformer: Train a transformer model (roberta-base) instead of the
-                small default model: more accurate, much slower without a GPU.
-
-        Raises:
-            ValueError: If transformer is combined with a config or base model.
         """
-        if transformer and (config_path or base_model):
-            raise ValueError(
-                "A transformer model is trained from a generated config; "
-                "it cannot be combined with a config or base model."
-            )
         self.train_path = Path(train_path)
         self.dev_path = Path(dev_path)
         self.output_path = Path(output_path)
         self.config_path = Path(config_path) if config_path else None
         self.base_model = base_model
         self.gpu_id = gpu_id
-        self.transformer = transformer
         self.task = ""
         self.scores: dict = {}
         self._base_version: str | None = None
@@ -136,12 +121,6 @@ class ModelTrainer:
         """Load or generate the config, add the base model and the data paths."""
         if self.config_path:
             config = spacy.util.load_config(self.config_path, interpolate=False)
-        elif self.transformer:
-            require_transformers()
-            config = init_config(
-                lang="en", pipeline=[self.task], optimize="accuracy", gpu=True
-            )
-            config["training"]["patience"] = PATIENCE
         else:
             config = init_config(lang="en", pipeline=[self.task], optimize="efficiency")
             config["training"]["patience"] = PATIENCE
@@ -197,19 +176,6 @@ class ModelTrainer:
         }
         (self.output_path / "run.json").write_text(
             json.dumps(record, indent=2), encoding="utf8"
-        )
-
-
-def require_transformers() -> None:
-    """Raise a helpful error if the package for transformer models is missing.
-
-    Raises:
-        RuntimeError: If spacy-transformers is not installed.
-    """
-    if importlib.util.find_spec(TRANSFORMERS_PACKAGE) is None:
-        raise RuntimeError(
-            "Transformer models need spacy-transformers: pip install "
-            "'spacylize[transformers]' (or uv sync --extra transformers)."
         )
 
 

@@ -1,4 +1,3 @@
-# LLM for generate: writes the synthetic training data.
 # Use one block: comment out the active one and uncomment another.
 
 # Local Ollama model (default, see README for setup):

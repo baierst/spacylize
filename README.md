@@ -20,19 +20,18 @@ source .venv/bin/activate
 spacylize --help
 ```
 
-The examples generate data with the local model `gemma4` via [Ollama](https://ollama.com): start Ollama
-(the app, or `ollama serve`) and run `ollama pull gemma4`. For a cloud model, switch
-`llm_generate.yaml` to it and set its API key (e.g. `OPENAI_API_KEY`) in your environment or a `.env` file.
+The examples use the local model `gemma4` via [Ollama](https://ollama.com): start Ollama (the app, or
+`ollama serve`) and run `ollama pull gemma4`. To use a cloud model instead, comment out the Ollama
+block in `llm.yaml`, uncomment a cloud model and set its API key (e.g. `ANTHROPIC_API_KEY`) in your environment or
+a `.env` file.
 
 ```yaml
-# llm_generate.yaml
-model: ollama_chat/gemma4  # any Ollama model: ollama_chat/<name>; or e.g. gpt-6.1-terra
+# llm.yaml
+model: ollama_chat/gemma4  # any Ollama model: ollama_chat/<name>
 api_base: http://localhost:11434
 max_tokens: 1024           # optional, default: 1024
 think: false               # optional; false makes gemma4 much faster
 ```
-
-For `train --transformer`: `uv sync --extra transformers` (adds PyTorch).
 
 For development: `uv sync --group dev`, then `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy` and `uv run pytest`.
 
@@ -73,7 +72,7 @@ Keep everything for one model in one folder (the examples use this layout):
 
 ```
 my-project/
-  llm_generate.yaml # LLM settings
+  llm.yaml          # LLM settings
   prompt.yaml       # task, labels, domain, ...
   reference.spacy   # real texts to evaluate on
   train.cfg         # optional spaCy training config
@@ -97,7 +96,7 @@ test data comes from the same LLM as the training data and hides how the model d
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/ner/llm_generate.yaml \
+  --llm-config-path examples/ner/llm.yaml \
   --prompt-config-path examples/ner/prompt.yaml \
   --n-samples 200 \
   --output-path examples/ner/data/data.spacy \
@@ -165,9 +164,7 @@ and pass it back with `--config examples/ner/model/config.cfg`; the seed is in t
 
 Optional: `--config` (a spaCy training config; by default one is generated for the task),
 `--base-model` (fine-tune a spaCy model, e.g. `en_core_web_sm`, or a model folder; if the model is not
-installed, spacylize offers to download it; it keeps its own labels), `--transformer` (roberta-base: the
-most accurate, best on a GPU; needs the `transformers` extra), `--gpu-id` (default -1, the CPU; with
-`--transformer`, a GPU is used if available).
+installed, spacylize offers to download it; it keeps its own labels), `--gpu-id` (default -1, the CPU).
 
 **7. Evaluate** the model on the reference set. This prints the scores and errors per label and the weak
 labels, and writes them to `<output-folder>/<data>_eval.json`.

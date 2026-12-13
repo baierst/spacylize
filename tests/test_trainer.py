@@ -7,13 +7,7 @@ import spacy
 from spacy.cli.init_config import init_config
 from spacy.tokens import DocBin
 
-from spacylize.trainer import (
-    PATIENCE,
-    ModelTrainer,
-    install_model,
-    is_model_available,
-    require_transformers,
-)
+from spacylize.trainer import PATIENCE, ModelTrainer, install_model, is_model_available
 
 COLORS = ["red", "blue", "green", "black", "white"]
 
@@ -94,7 +88,6 @@ def test_trains_ner_and_saves_config_and_run_record(tmp_path: Path):
     assert record["data"]["dev"]["docs"] == 4
     assert len(record["data"]["train"]["sha256"]) == 64
     assert record["scores"] == trainer.scores
-    # Per-label dev scores come from model-best's meta.json
 
 
 def test_trains_textcat(tmp_path: Path):
@@ -202,56 +195,3 @@ def test_rerun_with_saved_config(tmp_path: Path):
     second.run()
 
     assert (tmp_path / "rerun" / "config.cfg").read_text() == saved.read_text()
-
-
-def transformer_trainer(tmp_path: Path) -> ModelTrainer:
-    trainer = ModelTrainer(
-        write_ner_data(tmp_path / "train.spacy"),
-        write_ner_data(tmp_path / "dev.spacy", n=4),
-        tmp_path / "model",
-        transformer=True,
-    )
-    trainer.task = "ner"
-    return trainer
-
-
-def test_transformer_requests_spacys_transformer_config(tmp_path: Path):
-    trainer = transformer_trainer(tmp_path)
-    config = init_config(lang="en", pipeline=["ner"], optimize="efficiency")
-
-    with (
-        patch("spacylize.trainer.require_transformers") as mock_require,
-        patch("spacylize.trainer.init_config", return_value=config) as mock_init,
-    ):
-        trainer._build_config()
-
-    mock_require.assert_called_once()
-    mock_init.assert_called_once_with(
-        lang="en", pipeline=["ner"], optimize="accuracy", gpu=True
-    )
-    assert config["training"]["patience"] == PATIENCE
-
-
-def test_transformer_config(tmp_path: Path):
-    pytest.importorskip("spacy_transformers")
-    trainer = transformer_trainer(tmp_path)
-
-    config = trainer._build_config()
-
-    assert config["nlp"]["pipeline"] == ["transformer", "ner"]
-    assert config["components"]["transformer"]["model"]["name"] == "roberta-base"
-
-
-def test_transformer_needs_spacy_transformers():
-    with (
-        patch("spacylize.trainer.importlib.util.find_spec", return_value=None),
-        pytest.raises(RuntimeError, match=r"spacylize\[transformers\]"),
-    ):
-        require_transformers()
-
-
-def test_transformer_cannot_be_combined_with_a_base_model(tmp_path: Path):
-    with pytest.raises(ValueError, match="cannot be combined"):
-        ModelTrainer(
-            "train.spacy", "dev.spacy", tmp_path, base_model="x", transformer=True
-        )

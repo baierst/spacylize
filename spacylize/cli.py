@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
-from thinc.util import gpu_is_available
 
 from spacylize.cleaner import DataCleaner
 from spacylize.evaluator import MIN_SUPPORT, WEAK_MARGIN, ModelEvaluator
@@ -338,29 +337,12 @@ def train_pipeline(
         ),
     ] = None,
     gpu_id: Annotated[
-        int,
-        typer.Option(
-            "--gpu-id",
-            help="GPU to train on, -1 for the CPU. With --transformer, a "
-            "GPU is used if available.",
-        ),
+        int, typer.Option("--gpu-id", help="GPU to train on, -1 for the CPU.")
     ] = -1,
-    transformer: Annotated[
-        bool,
-        typer.Option(
-            "--transformer",
-            help="Train a transformer model (roberta-base): more accurate on "
-            "real texts, much slower without a GPU. Needs the transformers "
-            "extra.",
-        ),
-    ] = False,
 ) -> None:
     """
     CLI entry point for training a SpaCy pipeline.
     """
-    if transformer and gpu_id == -1 and gpu_is_available():
-        gpu_id = 0
-        typer.echo("Training the transformer on the GPU.")
     if base_model and not is_model_available(base_model):
         typer.confirm(
             f"Base model '{base_model}' is not installed. Download it now?",
@@ -375,7 +357,7 @@ def train_pipeline(
         typer.confirm(f"Are you sure you want to overwrite {output}?", abort=True)
     try:
         trainer = ModelTrainer(
-            train_path, dev_path, output, config_path, base_model, gpu_id, transformer
+            train_path, dev_path, output, config_path, base_model, gpu_id
         )
         best = trainer.run()
         typer.echo(f"Best model: {best}")

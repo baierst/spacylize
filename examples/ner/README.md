@@ -18,7 +18,7 @@ The exact definitions are the descriptions in `prompt.yaml`.
 ## Files
 
 - `prompt.yaml`: task, labels, domains, tones and examples
-- `llm_generate.yaml`: LLM for `generate` (local `gemma4`)
+- `llm.yaml`: LLM for `generate` (local `gemma4`)
 - `reference.spacy`: the reference set, 60 product listings with checked labels
 
 ## Prerequisites
@@ -32,7 +32,7 @@ See the [main README](../../README.md#usage) for all options and their defaults.
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/ner/llm_generate.yaml \
+  --llm-config-path examples/ner/llm.yaml \
   --prompt-config-path examples/ner/prompt.yaml \
   --n-samples 200 \
   --output-path examples/ner/data/data.spacy \
@@ -72,8 +72,6 @@ spacylize train \
   --base-model en_core_web_sm
 ```
 
-For a more accurate but slower model, use `--transformer` instead of `--base-model`.
-
 ## Evaluate and improve
 
 ```bash
@@ -88,7 +86,7 @@ then train and evaluate again:
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/ner/llm_generate.yaml \
+  --llm-config-path examples/ner/llm.yaml \
   --prompt-config-path examples/ner/prompt.yaml \
   --n-samples 100 \
   --append --output-path examples/ner/data/splits/train.spacy
