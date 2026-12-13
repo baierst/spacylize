@@ -101,9 +101,9 @@ test data comes from the same LLM as the training data and hides how the model d
      --output-path examples/ner/data/data.spacy \
      --topic-check
 
-Optional: ``--n-samples`` (default 10), ``--output-path`` (default ``data/output.spacy``),
-``--topic-check`` (scores each sample against the domain; needs ``ollama pull nimble``), ``--append`` (adds to an
-existing file; by default it is overwritten after asking).
+Optional: ``--n-samples`` (default 10), ``--output-path`` (default ``data/output.spacy``), ``--topic-check``
+(scores each sample against the domain; needs ``ollama pull nimble``), ``--append`` (adds to an existing
+file; by default it is overwritten after asking).
 
 **3. Validate** the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
 the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup) and a

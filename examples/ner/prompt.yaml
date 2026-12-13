@@ -1,7 +1,7 @@
 task: ner
 
 # Entity labels: a description says what a label covers (and what not); the LLM
-# sees it when generating and annotating. A plain name without description works too.
+# sees it when generating. A plain name without description works too.
 # All labels are about the product described, not its components or accessories.
 entities:
   - name: PRODUCT_TYPE
@@ -62,7 +62,7 @@ constraints:
   - "Leave RAM, processor, battery and other specs unannotated (e.g. 16GB RAM, 5000mAh)"
   - "Write sizes in different ways, also with the inch sign (e.g. 14\", 6.7\")"
 
-# Few-shot examples, also used by annotate. Cover the formats of real texts:
+# Few-shot examples. Cover the formats of real texts:
 # sentences, listing titles, spec lists and short marketplace posts.
 examples:
   - text: "The [Sony](BRAND) [WH-1000XM5](MODEL) [wireless headphones](PRODUCT_TYPE) come in [Silver](COLOR) with a soft [synthetic leather](MATERIAL) headband."

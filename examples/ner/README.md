@@ -25,6 +25,7 @@ The exact definitions are the descriptions in `prompt.yaml`.
 
 - Ollama running with `gemma4` pulled (`ollama pull gemma4`), see the main README
 - For `--topic-check`: `ollama pull nimble`
+- Alternatively, switch `llm.yaml` to a cloud model (e.g. Anthropic with `ANTHROPIC_API_KEY`)
 
 ## Generate, validate, clean, split and train
 
