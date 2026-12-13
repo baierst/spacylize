@@ -1,4 +1,3 @@
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -354,35 +353,3 @@ def test_generate_asks_before_overwriting(tmp_path):
 
         assert runner.invoke(app, args + ["--append"]).exit_code == 0
         assert mock_generator.call_args.kwargs["append"] is True
-
-
-def test_annotate_command(tmp_path):
-    texts = tmp_path / "texts.txt"
-    texts.write_text("Apple iPhone\n")
-    output = tmp_path / "ref.spacy"
-    args = [
-        "annotate",
-        "--input",
-        str(texts),
-        "--llm-config-path",
-        "llm.yaml",
-        "--prompt-config-path",
-        "prompt.yaml",
-        "--output-path",
-        str(output),
-    ]
-
-    with patch("spacylize.cli.DataAnnotator") as mock_annotator:
-        mock_annotator.return_value.skipped = [(2, "the LLM changed the text")]
-        result = runner.invoke(app, args)
-
-        assert result.exit_code == 0
-        mock_annotator.assert_called_once_with(
-            Path("llm.yaml"), Path("prompt.yaml"), texts, output
-        )
-        assert "Skipped line 2: the LLM changed the text" in result.output
-
-        # An existing output is only overwritten after confirmation
-        output.touch()
-        assert runner.invoke(app, args, input="n\n").exit_code == 1
-        assert mock_annotator.call_count == 1

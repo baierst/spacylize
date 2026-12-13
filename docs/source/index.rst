@@ -16,9 +16,8 @@ Requires Python 3.10+ and `uv <https://docs.astral.sh/uv/>`_.
    spacylize --help
 
 The examples generate data with the local model ``gemma4`` via `Ollama <https://ollama.com>`_: start Ollama
-(the app, or ``ollama serve``) and run ``ollama pull gemma4``. Each LLM command has its own config
-(``llm_generate.yaml``, ``llm_annotate.yaml``), so they can use different models. For a cloud model, set its API
-key (e.g. ``OPENAI_API_KEY``) in your environment or a ``.env`` file.
+(the app, or ``ollama serve``) and run ``ollama pull gemma4``. For a cloud model, switch
+``llm_generate.yaml`` to it and set its API key (e.g. ``OPENAI_API_KEY``) in your environment or a ``.env`` file.
 
 .. code-block:: yaml
 
@@ -72,17 +71,16 @@ Keep everything for one model in one folder (the examples use this layout):
 .. code-block:: text
 
    my-project/
-     llm_generate.yaml # LLM for generate
-     llm_annotate.yaml # LLM for annotate
+     llm_generate.yaml # LLM settings
      prompt.yaml       # task, labels, domain, ...
-     reference.spacy   # annotated real texts to evaluate on
+     reference.spacy   # real texts to evaluate on
      train.cfg         # optional spaCy training config
      data/             # data.spacy, clean.spacy, splits/{train,dev}.spacy
      reports/          # validation and evaluation reports
      model/            # training output
 
-The task (``ner`` or ``textcat``) is set once, in ``prompt.yaml``. ``generate`` and ``annotate`` read it from there;
-the other commands detect it from the data.
+The task (``ner`` or ``textcat``) is set once, in ``prompt.yaml``. ``generate`` reads it from there; the other
+commands detect it from the data.
 
 Usage
 -----
@@ -90,20 +88,8 @@ Usage
 The model is trained on generated data and evaluated on a **reference set** of real texts: generated
 test data comes from the same LLM as the training data and hides how the model does on real texts.
 
-**1. Reference set**: let an LLM annotate real texts (a ``.txt`` file, one per line, 50-100 are enough).
-Never train on it.
-
-.. code-block:: bash
-
-   spacylize annotate \
-     --input my-project/texts.txt \
-     --llm-config-path my-project/llm_annotate.yaml \
-     --prompt-config-path my-project/prompt.yaml \
-     --output-path my-project/reference.spacy
-
-Texts the LLM could not annotate are skipped and listed. Check the result with ``validate`` and remove
-wrong documents with ``clean``. Ideally use another model than for ``generate``. The NER example comes with a
-reference set, ``examples/ner/reference.spacy``.
+**1. Reference set**: annotate 50-100 real texts, e.g. with an annotation tool, and save them as a
+``.spacy`` file. Never train on it. The NER example comes with one, ``examples/ner/reference.spacy``.
 
 **2. Generate** training data. The rendered prompts of one sample are saved next to the output for review.
 
@@ -212,7 +198,6 @@ API Reference
 
    api/cli
    api/generator
-   api/annotator
    api/validator
    api/cleaner
    api/analysis
