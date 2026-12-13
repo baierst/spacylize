@@ -96,10 +96,10 @@ Never train on it.
 .. code-block:: bash
 
    spacylize annotate \
-     --input my_texts.txt \
-     --llm-config-path examples/ner/llm_annotate.yaml \
-     --prompt-config-path examples/ner/prompt.yaml \
-     --output-path examples/ner/data/reference.spacy
+     --input my-project/texts.txt \
+     --llm-config-path my-project/llm_annotate.yaml \
+     --prompt-config-path my-project/prompt.yaml \
+     --output-path my-project/reference.spacy
 
 Texts the LLM could not annotate are skipped and listed. Check the result with ``validate`` and remove
 wrong documents with ``clean``. Ideally use another model than for ``generate``. The NER example comes with a
@@ -213,7 +213,6 @@ API Reference
    api/cli
    api/generator
    api/annotator
-   api/data
    api/validator
    api/cleaner
    api/analysis

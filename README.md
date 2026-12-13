@@ -97,10 +97,10 @@ Never train on it.
 
 ```bash
 spacylize annotate \
-  --input my_texts.txt \
-  --llm-config-path examples/ner/llm_annotate.yaml \
-  --prompt-config-path examples/ner/prompt.yaml \
-  --output-path examples/ner/data/reference.spacy
+  --input my-project/texts.txt \
+  --llm-config-path my-project/llm_annotate.yaml \
+  --prompt-config-path my-project/prompt.yaml \
+  --output-path my-project/reference.spacy
 ```
 
 Texts the LLM could not annotate are skipped and listed. Check the result with `validate` and remove

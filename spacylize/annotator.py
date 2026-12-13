@@ -12,7 +12,7 @@ from jinja2 import Environment, FileSystemLoader
 from loguru import logger
 from spacy.tokens import Doc, DocBin
 
-from spacylize.data import make_ner_doc, parse_inline
+from spacylize.generator import NERDocumentBuilder, NERParser
 from spacylize.llm import LLMClient
 from spacylize.llm_config import load_llm_config
 from spacylize.prompt_config import load_structured_config
@@ -134,10 +134,10 @@ class DataAnnotator:
             tuple: (doc, "") or (None, the reason it failed).
         """
         if self.task == "ner":
-            clean_text, _ = parse_inline(answer)
-            if clean_text.split() != text.split():
+            parsed = NERParser.parse(answer)
+            if parsed[0].split() != text.split():
                 return None, "the LLM changed the text"
-            doc = make_ner_doc(nlp, answer)
+            doc = NERDocumentBuilder.build(nlp, parsed)
             doc.ents = [e for e in doc.ents if e.label_ in self.config.labels]
             return doc, ""
 

@@ -17,7 +17,6 @@ from loguru import logger
 from spacy.language import Language
 from spacy.tokens import Doc, DocBin
 
-from spacylize.data import parse_inline
 from spacylize.llm import LLMClient, topic_score
 from spacylize.llm_config import load_llm_config
 from spacylize.prompt_config import (
@@ -63,7 +62,27 @@ class NERParser(TaskParser):
                    annotation markers and entities is a list of (start, end, label)
                    tuples representing entity spans.
         """
-        return parse_inline(text)
+        pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+        entities = []
+        clean_text = ""
+        last_end = 0
+
+        for match in pattern.finditer(text):
+            start_idx, end_idx = match.span()
+            entity_text = match.group(1)
+            label = match.group(2)
+
+            clean_text += text[last_end:start_idx]
+            start = len(clean_text)
+
+            clean_text += entity_text
+            end = len(clean_text)
+
+            entities.append((start, end, label))
+            last_end = end_idx
+
+        clean_text += text[last_end:]
+        return clean_text, entities
 
 
 class NERDocumentBuilder(DocumentBuilder):

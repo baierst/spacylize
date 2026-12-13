@@ -19,26 +19,12 @@ The exact definitions are the descriptions in `prompt.yaml`.
 
 - `prompt.yaml`: task, labels, domains, tones and examples
 - `llm_generate.yaml`: LLM for `generate` (local `gemma4`)
-- `llm_annotate.yaml`: LLM for `annotate` (OpenAI)
-- `reference.spacy`: 60 product listings, annotated and checked: the reference set
+- `reference.spacy`: the reference set, 60 product listings with checked labels
 
 ## Prerequisites
 
 - Ollama running with `gemma4` pulled (`ollama pull gemma4`), see the main README
 - For `--topic-check`: `ollama pull nimble`
-- Only to annotate texts yourself: `OPENAI_API_KEY`, or switch `llm_annotate.yaml` to another model
-
-## Reference set
-
-`reference.spacy` is ready to use. It was built from a text file with one listing per line, then checked:
-
-```bash
-spacylize annotate \
-  --input listings.txt \
-  --llm-config-path examples/ner/llm_annotate.yaml \
-  --prompt-config-path examples/ner/prompt.yaml \
-  --output-path examples/ner/data/reference.spacy
-```
 
 ## Generate, validate, clean, split and train
 
