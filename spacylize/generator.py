@@ -15,8 +15,9 @@ import spacy
 import typer
 from loguru import logger
 from spacy.language import Language
-from spacy.tokens import Doc, DocBin
+from spacy.tokens import Doc
 
+from spacylize.data import load_docs, parse_inline, save_docs
 from spacylize.llm import LLMClient, topic_score
 from spacylize.llm_config import load_llm_config
 from spacylize.prompt_config import (
@@ -24,6 +25,9 @@ from spacylize.prompt_config import (
     load_structured_config,
     render_prompt,
 )
+
+# Save the generated samples every this many samples
+SAVE_EVERY = 10
 
 
 class TaskParser(ABC):
@@ -59,27 +63,7 @@ class NERParser(TaskParser):
                    annotation markers and entities is a list of (start, end, label)
                    tuples representing entity spans.
         """
-        pattern = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
-        entities = []
-        clean_text = ""
-        last_end = 0
-
-        for match in pattern.finditer(text):
-            start_idx, end_idx = match.span()
-            entity_text = match.group(1)
-            label = match.group(2)
-
-            clean_text += text[last_end:start_idx]
-            start = len(clean_text)
-
-            clean_text += entity_text
-            end = len(clean_text)
-
-            entities.append((start, end, label))
-            last_end = end_idx
-
-        clean_text += text[last_end:]
-        return clean_text, entities
+        return parse_inline(text)
 
 
 class NERDocumentBuilder(DocumentBuilder):
@@ -229,7 +213,8 @@ class DataGenerator:
             llm_config_path: Path to the LLM configuration YAML file.
             prompt_config_path: Path to the prompt configuration YAML file.
             n_samples: Number of training samples to generate.
-            output_path: Path where the generated .spacy file will be saved.
+            output_path: Where to save the dataset (.spacy, or .txt to read and
+                correct it by hand).
             topic_check: Score each sample against the configured domain.
             append: Add the samples to an existing output file.
         """
@@ -250,6 +235,8 @@ class DataGenerator:
         )
 
         self.llm_client = llm_client
+        self.topic_model = llm_config.topic_model
+        self.topic_api_base = llm_config.topic_api_base
         self.prompt_config = prompt_config
         self.config = load_structured_config(prompt_config_path)
 
@@ -264,8 +251,9 @@ class DataGenerator:
 
         Generates n_samples of annotated text using the configured LLM,
         parses the annotations using task-specific parsers, and saves
-        the results to a SpaCy binary file. Failed samples are skipped (the run
-        stops after 3 failures in a row), and the samples so far are always saved.
+        the results to the output file. Failed samples are skipped (the run
+        stops after 3 failures in a row). The samples are saved every
+        SAVE_EVERY samples and at the end, so a stopped run keeps them.
         With topic_check, each sample then gets a topic score in doc.user_data.
         With append, the samples are added after the existing ones.
 
@@ -276,7 +264,7 @@ class DataGenerator:
         docs = []
         existing = []
         if self.append and self.output_path.exists():
-            existing = list(DocBin().from_disk(self.output_path).get_docs(nlp.vocab))
+            existing = load_docs(self.output_path, nlp)
 
         # Get task-specific parser and builder
         parser_cls, builder_cls = TaskHandler.get_handler(self.task)
@@ -310,11 +298,13 @@ class DataGenerator:
                     # Drop entities with labels that are not configured
                     doc.ents = [e for e in doc.ents if e.label_ in self.config.labels]
                     docs.append(doc)
+                    if len(docs) % SAVE_EVERY == 0:
+                        save_docs(existing + docs, self.output_path)
 
             if self.topic_check:
                 self._check_topic(docs)
         finally:
-            DocBin(docs=existing + docs, store_user_data=True).to_disk(self.output_path)
+            save_docs(existing + docs, self.output_path)
         return self.output_path
 
     def _check_topic(self, docs: list[Doc]) -> None:
@@ -333,7 +323,9 @@ class DataGenerator:
         with typer.progressbar(docs, label="Checking topic") as bar:
             for doc in bar:
                 try:
-                    score = topic_score(doc.text, domain)
+                    score = topic_score(
+                        doc.text, domain, self.topic_model, self.topic_api_base
+                    )
                 # Any failure of the local model (not installed, not running, ...)
                 # skips the topic check instead of losing the generated samples.
                 except Exception as e:  # noqa: BLE001

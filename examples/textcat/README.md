@@ -12,7 +12,7 @@ This example demonstrates how to use spacylize to generate training data for cla
 
 - Ollama running with `gemma4` pulled (`ollama pull gemma4`), see the main README
 - For `--topic-check`: `ollama pull nimble`
-- Alternatively, switch `llm.yaml` to a cloud model (e.g. Anthropic with `ANTHROPIC_API_KEY`)
+- Alternatively, switch `llm_generate.yaml` to a cloud model (e.g. Anthropic with `ANTHROPIC_API_KEY`)
 
 ## Generate, validate, clean, split and train
 
@@ -20,7 +20,7 @@ See the [main README](../../README.md#usage) for all options and their defaults.
 
 ```bash
 spacylize generate \
-  --llm-config-path examples/textcat/llm.yaml \
+  --llm-config-path examples/textcat/llm_generate.yaml \
   --prompt-config-path examples/textcat/prompt.yaml \
   --n-samples 100 \
   --output-path examples/textcat/data/data.spacy \

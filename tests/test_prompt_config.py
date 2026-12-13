@@ -32,7 +32,8 @@ def test_ner_structured_config_valid():
     )
 
     assert config.task == "ner"
-    assert config.entities == ["PERSON", "ORG"]
+    assert config.labels == ["PERSON", "ORG"]
+    assert config.entities[0].description is None
     assert config.domain == "news articles"
     assert config.temperature == 0.7
 
@@ -259,3 +260,19 @@ def test_load_structured_config_rejects_non_mapping(tmp_path):
 
     with pytest.raises(TypeError, match="expected a mapping"):
         load_structured_config(path)
+
+
+def test_render_prompt_lists_label_descriptions_and_annotates_every_mention():
+    config = NERStructuredConfig(
+        entities=["BRAND", {"name": "MODEL", "description": "without the brand"}],
+        domain="phones",
+        tone="casual",
+        length="1 sentence",
+    )
+
+    user = render_prompt(config, random.Random(0)).user.content
+
+    assert "- BRAND\n" in user
+    assert "- MODEL: without the brand" in user
+    assert "Mention these where they fit the product:" in user
+    assert "Annotate EVERY mention of ANY of the labels above" in user

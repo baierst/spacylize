@@ -64,3 +64,14 @@ def test_all_documents_assigned_with_rounding(tmp_path: Path):
 def test_invalid_splits_fail_on_creation(tmp_path: Path, splits):
     with pytest.raises(ValueError):
         DataSplitter(tmp_path / "data.spacy", splits, tmp_path / "s")
+
+
+def test_splits_txt_into_txt(tmp_path: Path):
+    path = tmp_path / "data.txt"
+    path.write_text("\n".join(f"Phone [{i}](NUM)" for i in range(10)) + "\n")
+
+    paths = DataSplitter(path, {"train": 0.8, "dev": 0.2}, tmp_path / "out").run()
+
+    assert paths["dev"] == tmp_path / "out" / "dev.txt"
+    assert len(paths["train"].read_text().splitlines()) == 8
+    assert paths["dev"].read_text().startswith("Phone [")

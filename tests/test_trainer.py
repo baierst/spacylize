@@ -7,7 +7,13 @@ import spacy
 from spacy.cli.init_config import init_config
 from spacy.tokens import DocBin
 
-from spacylize.trainer import ModelTrainer, install_model, is_model_available
+from spacylize.trainer import (
+    PATIENCE,
+    ModelTrainer,
+    install_model,
+    is_model_available,
+    require_transformers,
+)
 
 COLORS = ["red", "blue", "green", "black", "white"]
 
@@ -88,6 +94,8 @@ def test_trains_ner_and_saves_config_and_run_record(tmp_path: Path):
     assert record["data"]["dev"]["docs"] == 4
     assert len(record["data"]["train"]["sha256"]) == 64
     assert record["scores"] == trainer.scores
+    # Per-label dev scores come from model-best's meta.json
+    assert "COLOR" in trainer.dev_scores["labels"]
 
 
 def test_trains_textcat(tmp_path: Path):
@@ -110,10 +118,11 @@ def test_default_config_is_generated(tmp_path: Path):
         tmp_path / "model",
     )
     trainer.task = "ner"
-    config = trainer._build_config()
+    config = trainer._build_config(trainer.train_path, trainer.dev_path)
 
     assert config["nlp"]["pipeline"] == ["tok2vec", "ner"]
     assert config["paths"]["train"] == str(tmp_path / "train.spacy")
+    assert config["training"]["patience"] == PATIENCE
 
 
 def test_fine_tunes_base_model(tmp_path: Path):
@@ -194,3 +203,79 @@ def test_rerun_with_saved_config(tmp_path: Path):
     second.run()
 
     assert (tmp_path / "rerun" / "config.cfg").read_text() == saved.read_text()
+
+
+def test_trains_on_txt_data(tmp_path: Path):
+    lines = [
+        f"The phone {i} comes in [{c}](COLOR) today." for i, c in enumerate(COLORS)
+    ]
+    (tmp_path / "train.txt").write_text("\n".join(lines * 2))
+    (tmp_path / "dev.txt").write_text("\n".join(lines[:2]))
+
+    trainer = ModelTrainer(
+        tmp_path / "train.txt",
+        tmp_path / "dev.txt",
+        tmp_path / "model",
+        config_path=short_config(tmp_path, "ner"),
+    )
+    trainer.run()
+
+    # The text files are converted for spaCy's trainer, next to the model
+    config = spacy.util.load_config(tmp_path / "model" / "config.cfg")
+    assert config["paths"]["train"] == str(tmp_path / "model" / "data" / "train.spacy")
+    record = json.loads((tmp_path / "model" / "run.json").read_text())
+    assert record["data"]["train"]["path"] == str(tmp_path / "train.txt")
+    assert record["data"]["train"]["docs"] == 10
+
+
+def transformer_trainer(tmp_path: Path) -> ModelTrainer:
+    trainer = ModelTrainer(
+        write_ner_data(tmp_path / "train.spacy"),
+        write_ner_data(tmp_path / "dev.spacy", n=4),
+        tmp_path / "model",
+        transformer=True,
+    )
+    trainer.task = "ner"
+    return trainer
+
+
+def test_transformer_requests_spacys_transformer_config(tmp_path: Path):
+    trainer = transformer_trainer(tmp_path)
+    config = init_config(lang="en", pipeline=["ner"], optimize="efficiency")
+
+    with (
+        patch("spacylize.trainer.require_transformers") as mock_require,
+        patch("spacylize.trainer.init_config", return_value=config) as mock_init,
+    ):
+        trainer._build_config(trainer.train_path, trainer.dev_path)
+
+    mock_require.assert_called_once()
+    mock_init.assert_called_once_with(
+        lang="en", pipeline=["ner"], optimize="accuracy", gpu=True
+    )
+    assert config["training"]["patience"] == PATIENCE
+
+
+def test_transformer_config(tmp_path: Path):
+    pytest.importorskip("spacy_transformers")
+    trainer = transformer_trainer(tmp_path)
+
+    config = trainer._build_config(trainer.train_path, trainer.dev_path)
+
+    assert config["nlp"]["pipeline"] == ["transformer", "ner"]
+    assert config["components"]["transformer"]["model"]["name"] == "roberta-base"
+
+
+def test_transformer_needs_spacy_transformers():
+    with (
+        patch("spacylize.trainer.importlib.util.find_spec", return_value=None),
+        pytest.raises(RuntimeError, match=r"spacylize\[transformers\]"),
+    ):
+        require_transformers()
+
+
+def test_transformer_cannot_be_combined_with_a_base_model(tmp_path: Path):
+    with pytest.raises(ValueError, match="cannot be combined"):
+        ModelTrainer(
+            "train.spacy", "dev.spacy", tmp_path, base_model="x", transformer=True
+        )

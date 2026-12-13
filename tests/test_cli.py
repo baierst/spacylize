@@ -1,5 +1,7 @@
+from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from typer.testing import CliRunner
 
 from spacylize.cli import app
@@ -168,8 +170,14 @@ def test_train_command(tmp_path):
     ):
         instance = mock_trainer.return_value
         instance.run.return_value = output / "model-best"
-        instance.main_score = 0.8
         instance.task = "ner"
+        instance.dev_scores = {
+            "overall": {"p": 0.8, "r": 0.8, "f": 0.8},
+            "labels": {
+                "BRAND": {"p": 0.9, "r": 0.9, "f": 0.9},
+                "MODEL": {"p": 0.6, "r": 0.6, "f": 0.6},
+            },
+        }
 
         result = runner.invoke(
             app,
@@ -188,10 +196,11 @@ def test_train_command(tmp_path):
 
     assert result.exit_code == 0
     mock_trainer.assert_called_once_with(
-        train_file, dev_file, output, None, "en_core_web_sm", -1
+        train_file, dev_file, output, None, "en_core_web_sm", -1, False
     )
     instance.run.assert_called_once()
-    assert "Dev score (ner): 0.800" in result.output
+    assert "Dev scores (ner)" in result.output
+    assert "0.600" in result.output
 
 
 def test_train_command_offers_to_download_base_model(tmp_path):
@@ -212,9 +221,34 @@ def test_train_command_offers_to_download_base_model(tmp_path):
         mock_trainer.assert_not_called()
 
         mock_trainer.return_value.main_score = None
+        mock_trainer.return_value.dev_scores = None
         assert runner.invoke(app, args, input="y\n").exit_code == 0
         mock_install.assert_called_once_with("en_core_web_sm")
         mock_trainer.return_value.run.assert_called_once()
+
+
+@pytest.mark.parametrize(("gpu_available", "gpu_id"), [(True, 0), (False, -1)])
+def test_train_command_transformer_uses_a_gpu_if_available(
+    tmp_path, gpu_available, gpu_id
+):
+    train_file, dev_file = tmp_path / "train.spacy", tmp_path / "dev.spacy"
+    train_file.touch()
+    dev_file.touch()
+    output = tmp_path / "model"
+    args = ["train", "-t", str(train_file), "-d", str(dev_file), "-o", str(output)]
+
+    with (
+        patch("spacylize.cli.ModelTrainer") as mock_trainer,
+        patch("spacylize.cli.gpu_is_available", return_value=gpu_available),
+    ):
+        mock_trainer.return_value.main_score = None
+        mock_trainer.return_value.dev_scores = None
+        result = runner.invoke(app, [*args, "--transformer"])
+
+    assert result.exit_code == 0
+    mock_trainer.assert_called_once_with(
+        train_file, dev_file, output, None, None, gpu_id, True
+    )
 
 
 def test_train_command_requires_dev(tmp_path):
@@ -252,8 +286,14 @@ def test_evaluate_command(tmp_path):
         instance.run.return_value = tmp_path / "reports" / "test_eval.json"
         instance.scores = {
             "overall": {"p": 0.8, "r": 0.6, "f": 0.686},
-            "labels": {"COLOR": {"p": 0.8, "r": 0.6, "f": 0.686}},
+            "labels": {
+                "COLOR": {"p": 0.9, "r": 0.9, "f": 0.9},
+                "MODEL": {"p": 0.5, "r": 0.4, "f": 0.444},
+            },
         }
+        instance.support = {"COLOR": 20, "MODEL": 12}
+        instance.errors = {"MODEL": {"boundary": 5, "missed": 2}}
+        instance.weak_labels = ["MODEL"]
 
         result = runner.invoke(
             app, ["evaluate", "-m", str(model), "-d", str(data), "-o", str(tmp_path)]
@@ -261,8 +301,11 @@ def test_evaluate_command(tmp_path):
 
     assert result.exit_code == 0
     mock_evaluator.assert_called_once_with(model, data, tmp_path)
-    assert "COLOR" in result.output
-    assert "0.686" in result.output
+    assert "0.444" in result.output
+    assert "MODEL: 5 boundary, 2 missed" in result.output
+    assert "below overall): MODEL" in result.output
+    # The support column, with the total in the overall row
+    assert result.output.splitlines()[3].endswith("32")
 
 
 def test_evaluate_command_error_exits_cleanly(tmp_path):
@@ -320,3 +363,35 @@ def test_generate_asks_before_overwriting(tmp_path):
 
         assert runner.invoke(app, args + ["--append"]).exit_code == 0
         assert mock_generator.call_args.kwargs["append"] is True
+
+
+def test_annotate_command(tmp_path):
+    texts = tmp_path / "texts.txt"
+    texts.write_text("Apple iPhone\n")
+    output = tmp_path / "ref.txt"
+    args = [
+        "annotate",
+        "--input",
+        str(texts),
+        "--llm-config-path",
+        "llm.yaml",
+        "--prompt-config-path",
+        "prompt.yaml",
+        "--output-path",
+        str(output),
+    ]
+
+    with patch("spacylize.cli.DataAnnotator") as mock_annotator:
+        mock_annotator.return_value.to_check = [2, 5]
+        result = runner.invoke(app, args)
+
+        assert result.exit_code == 0
+        mock_annotator.assert_called_once_with(
+            Path("llm.yaml"), Path("prompt.yaml"), texts, output
+        )
+        assert "2 texts are marked '# CHECK'" in result.output
+
+        # An existing output is only overwritten after confirmation
+        output.touch()
+        assert runner.invoke(app, args, input="n\n").exit_code == 1
+        assert mock_annotator.call_count == 1

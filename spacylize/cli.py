@@ -10,9 +10,11 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from thinc.util import gpu_is_available
 
+from spacylize.annotator import DataAnnotator
 from spacylize.cleaner import DataCleaner
-from spacylize.evaluator import ModelEvaluator
+from spacylize.evaluator import MIN_SUPPORT, WEAK_MARGIN, ModelEvaluator
 from spacylize.generator import DataGenerator
 from spacylize.splitter import DataSplitter
 from spacylize.trainer import ModelTrainer, install_model, is_model_available
@@ -58,7 +60,8 @@ def generate_data(
         typer.Option(
             "--output-path",
             "-o",
-            help="Path to save the generated SpaCy data (.spacy format).",
+            help="Path to save the generated data (.spacy, or .txt to read and "
+            "correct it by hand).",
         ),
     ] = Path("data/output.spacy"),
     topic_check: Annotated[
@@ -105,6 +108,67 @@ def generate_data(
 
 
 @app.command(
+    name="annotate",
+    help="Annotate provided texts with an LLM, e.g. for a reference set.",
+)
+def annotate_data(
+    input_path: Annotated[
+        Path,
+        typer.Option(
+            "--input",
+            "-i",
+            help="Text file with one text per line.",
+            exists=True,
+            dir_okay=False,
+        ),
+    ],
+    llm_config_path: Annotated[
+        Path,
+        typer.Option(
+            "--llm-config-path",
+            help="Path to the LLM configuration YAML file.",
+        ),
+    ],
+    prompt_config_path: Annotated[
+        Path,
+        typer.Option(
+            "--prompt-config-path",
+            help="Prompt configuration YAML file with the task and labels.",
+        ),
+    ],
+    output_path: Annotated[
+        Path,
+        typer.Option(
+            "--output-path",
+            "-o",
+            help="Where to write the annotated texts (.txt to correct by hand, "
+            "or .spacy).",
+        ),
+    ] = Path("data/annotated.txt"),
+) -> None:
+    """
+    Annotates texts with an LLM; correct the result by hand before using it.
+    """
+    if output_path.exists():
+        typer.confirm(f"Are you sure you want to overwrite {output_path}?", abort=True)
+    try:
+        annotator = DataAnnotator(
+            llm_config_path, prompt_config_path, input_path, output_path
+        )
+        annotator.run()
+        typer.echo(f"Annotated texts: {output_path}")
+        if annotator.to_check:
+            typer.echo(
+                f"{len(annotator.to_check)} texts are marked '# CHECK' for "
+                "annotating by hand."
+            )
+        typer.echo("Check and correct the annotations before using them.")
+    except Exception as e:
+        typer.echo(f"[Error] {e}")
+        raise typer.Exit(code=1)
+
+
+@app.command(
     name="validate",
     help="Validate a SpaCy dataset and produce a quality report.",
 )
@@ -114,7 +178,7 @@ def validate_dataset(
         typer.Option(
             "--dataset",
             "-d",
-            help="Path to the SpaCy dataset (.spacy) to validate.",
+            help="Path to the dataset (.spacy or .txt) to validate.",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -177,7 +241,7 @@ def clean(
         typer.Option(
             "--dataset",
             "-d",
-            help="Path to the SpaCy dataset (.spacy).",
+            help="Path to the dataset (.spacy or .txt).",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -227,7 +291,7 @@ def split_dataset(
         typer.Option(
             "--input",
             "-i",
-            help="Path to the SpaCy dataset (.spacy).",
+            help="Path to the dataset (.spacy or .txt).",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -238,7 +302,7 @@ def split_dataset(
         typer.Option(
             "--output-folder",
             "-o",
-            help="Folder where the sets are written as <name>.spacy.",
+            help="Folder where the sets are written as <name>.spacy (or .txt).",
             file_okay=False,
             dir_okay=True,
         ),
@@ -287,7 +351,7 @@ def train_pipeline(
         typer.Option(
             "--train",
             "-t",
-            help="Training data (.spacy).",
+            help="Training data (.spacy or .txt).",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -298,7 +362,7 @@ def train_pipeline(
         typer.Option(
             "--dev",
             "-d",
-            help="Dev data (.spacy), used to pick the best model.",
+            help="Dev data (.spacy or .txt), used to pick the best model.",
             exists=True,
             file_okay=True,
             dir_okay=False,
@@ -337,12 +401,29 @@ def train_pipeline(
         ),
     ] = None,
     gpu_id: Annotated[
-        int, typer.Option("--gpu-id", help="GPU to train on, -1 for the CPU.")
+        int,
+        typer.Option(
+            "--gpu-id",
+            help="GPU to train on, -1 for the CPU. With --transformer, a "
+            "GPU is used if available.",
+        ),
     ] = -1,
+    transformer: Annotated[
+        bool,
+        typer.Option(
+            "--transformer",
+            help="Train a transformer model (roberta-base): more accurate on "
+            "real texts, much slower without a GPU. Needs the transformers "
+            "extra.",
+        ),
+    ] = False,
 ) -> None:
     """
     CLI entry point for training a SpaCy pipeline.
     """
+    if transformer and gpu_id == -1 and gpu_is_available():
+        gpu_id = 0
+        typer.echo("Training the transformer on the GPU.")
     if base_model and not is_model_available(base_model):
         typer.confirm(
             f"Base model '{base_model}' is not installed. Download it now?",
@@ -357,11 +438,14 @@ def train_pipeline(
         typer.confirm(f"Are you sure you want to overwrite {output}?", abort=True)
     try:
         trainer = ModelTrainer(
-            train_path, dev_path, output, config_path, base_model, gpu_id
+            train_path, dev_path, output, config_path, base_model, gpu_id, transformer
         )
         best = trainer.run()
         typer.echo(f"Best model: {best}")
-        if trainer.main_score is not None:
+        if trainer.dev_scores:
+            typer.echo(f"Dev scores ({trainer.task}):")
+            _print_scores(trainer.dev_scores)
+        elif trainer.main_score is not None:
             typer.echo(f"Dev score ({trainer.task}): {trainer.main_score:.3f}")
         typer.echo(
             f"Config: {output / 'config.cfg'}, run record: {output / 'run.json'}"
@@ -391,7 +475,8 @@ def evaluate_model(
         typer.Option(
             "--data",
             "-d",
-            help="Annotated data to evaluate on (.spacy), e.g. the test split.",
+            help="Annotated data to evaluate on (.spacy or .txt), ideally a "
+            "realistic reference set that was not generated.",
             exists=True,
             dir_okay=False,
         ),
@@ -407,14 +492,38 @@ def evaluate_model(
     try:
         evaluator = ModelEvaluator(model_path, data_path, output_folder)
         report = evaluator.run()
-        typer.echo(f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}")
-        rows = {**evaluator.scores["labels"], "overall": evaluator.scores["overall"]}
-        for label, s in rows.items():
-            typer.echo(f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}")
+        _print_scores(evaluator.scores, evaluator.support)
+        if evaluator.errors:
+            typer.echo("\nErrors per label:")
+            for label, counts in sorted(evaluator.errors.items()):
+                details = ", ".join(f"{n} {kind}" for kind, n in counts.items())
+                typer.echo(f"  {label}: {details}")
+        if evaluator.weak_labels:
+            typer.echo(
+                f"\nWeak labels (at least {MIN_SUPPORT} examples, F1 at least "
+                f"{WEAK_MARGIN} below overall): {', '.join(evaluator.weak_labels)}"
+            )
+            typer.echo(
+                "Improve their descriptions and examples in the prompt config "
+                "(see the errors above), then generate more data and train again."
+            )
         typer.echo(f"Report: {report}")
     except Exception as e:
         typer.echo(f"[Error] {e}")
         raise typer.Exit(code=1)
+
+
+def _print_scores(scores: dict, support: dict[str, int] | None = None) -> None:
+    """Print precision, recall and F1 (and the support) per label and overall."""
+    header = f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}"
+    typer.echo(header + (f"{'support':>10}" if support is not None else ""))
+    rows = {**scores["labels"], "overall": scores["overall"]}
+    for label, s in rows.items():
+        line = f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}"
+        if support is not None:
+            n = sum(support.values()) if label == "overall" else support.get(label, 0)
+            line += f"{n:>10}"
+        typer.echo(line)
 
 
 if __name__ == "__main__":

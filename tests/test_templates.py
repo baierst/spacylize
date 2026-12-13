@@ -27,7 +27,8 @@ def test_ner_template_render_basic():
     """Test NER template rendering with basic config."""
     config = {
         "task": "ner",
-        "entities": ["PERSON", "ORG"],
+        "entities": [{"name": "PERSON"}, {"name": "ORG"}],
+        "mention": ["PERSON"],
         "domain": "news articles",
         "tone": "professional",
         "length": "2-3 sentences",
@@ -55,7 +56,8 @@ def test_ner_template_render_with_examples():
     """Test NER template rendering with examples."""
     config = {
         "task": "ner",
-        "entities": ["PERSON"],
+        "entities": [{"name": "PERSON", "description": "a person"}],
+        "mention": ["PERSON"],
         "domain": "test domain",
         "tone": "casual",
         "length": "1 sentence",
@@ -81,7 +83,8 @@ def test_ner_template_render_non_english():
     """Test NER template with non-English language."""
     config = {
         "task": "ner",
-        "entities": ["PERSON"],
+        "entities": [{"name": "PERSON", "description": "a person"}],
+        "mention": ["PERSON"],
         "domain": "news",
         "tone": "formal",
         "length": "1-2 sentences",

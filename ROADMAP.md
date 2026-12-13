@@ -33,7 +33,8 @@ pipeline is trained on it.
 - ✅ Train/dev/test split (any number of named sets)
 - ✅ Training interface, with saved hyperparameters so runs can be reproduced
 - ✅ Evaluation with per-label metrics
-- 📋 Feedback loop: evaluation points to weak labels and guides targeted data generation
-- 📋 Real-world reference datasets (labelled and unlabelled) for evaluation and comparison
+- ✅ Feedback loop: evaluation on a reference set points to weak labels and their errors, to improve the prompt config
+- ✅ Annotate provided texts with an LLM, e.g. real texts for a reference set; datasets as editable text files
+- ✅ Reference set of realistic texts for the NER example (labelled, checked by hand)
 - 📋 Documentation for the CLI and the Python library, with a realistic end-to-end example
 - 📋 Release on PyPI

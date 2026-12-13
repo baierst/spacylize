@@ -280,3 +280,61 @@ def test_run_skips_topic_check_without_domain(
     mock_topic_score.assert_not_called()
     docs = list(DocBin().from_disk(output_path).get_docs(spacy.blank("en").vocab))
     assert [doc.user_data.get("topic_score") for doc in docs] == [None]
+
+
+@patch("spacylize.generator.SAVE_EVERY", 2)
+@patch("spacylize.generator.load_llm_config")
+@patch("spacylize.generator.load_prompt_config")
+@patch("spacylize.generator.LLMClient")
+def test_run_saves_every_few_samples_as_txt(
+    mock_llm_client_cls, mock_load_prompt_config, mock_load_llm_config, tmp_path
+):
+    output_path = tmp_path / "docs.txt"
+    saved = []
+
+    def answer(*args: object, **kwargs: object) -> str:
+        # What is on disk while the run is still going
+        lines = output_path.read_text().splitlines() if output_path.exists() else []
+        saved.append(len(lines))
+        return "Hello [John](PERSON)."
+
+    mock_llm_client_cls.return_value.generate.side_effect = answer
+
+    DataGenerator(
+        llm_config_path=Path("llm.yaml"),
+        prompt_config_path=Path("prompt.yaml"),
+        n_samples=5,
+        output_path=output_path,
+    ).run()
+
+    assert saved == [0, 0, 2, 2, 4]
+    assert output_path.read_text().splitlines() == ["Hello [John](PERSON)."] * 5
+
+
+@patch("spacylize.generator.topic_score", return_value=0.5)
+@patch("spacylize.generator.load_llm_config")
+@patch("spacylize.generator.load_prompt_config")
+@patch("spacylize.generator.LLMClient")
+def test_run_uses_the_configured_topic_model(
+    mock_llm_client_cls,
+    mock_load_prompt_config,
+    mock_load_llm_config,
+    mock_topic_score,
+    tmp_path,
+):
+    mock_load_llm_config.return_value.topic_model = "ollama/other"
+    mock_load_llm_config.return_value.topic_api_base = "http://gpu:11434"
+    mock_load_prompt_config.return_value.domain = "phones"
+    mock_llm_client_cls.return_value.generate.return_value = "Hello [John](PERSON)."
+
+    DataGenerator(
+        llm_config_path=Path("llm.yaml"),
+        prompt_config_path=Path("prompt.yaml"),
+        n_samples=1,
+        output_path=tmp_path / "docs.spacy",
+        topic_check=True,
+    ).run()
+
+    mock_topic_score.assert_called_once_with(
+        "Hello John.", "phones", "ollama/other", "http://gpu:11434"
+    )

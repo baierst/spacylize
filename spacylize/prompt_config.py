@@ -65,6 +65,18 @@ class NERExample(BaseModel):
     explanation: str | None = None
 
 
+class NEREntity(BaseModel):
+    """Entity label definition for NER.
+
+    Attributes:
+        name: Entity label, e.g. "BRAND".
+        description: What the label covers (and what not), shown to the LLM.
+    """
+
+    name: str
+    description: str | None = None
+
+
 class NERStructuredConfig(BaseModel):
     """Structured configuration for NER tasks.
 
@@ -72,9 +84,11 @@ class NERStructuredConfig(BaseModel):
 
     Attributes:
         task: Task type identifier (must be "ner").
-        entities: List of entity labels to include in generated text.
+        entities: Entity labels, each a name or a name with a description,
+            e.g. ``{name: BRAND, description: "the manufacturer"}``.
         min_entities: Minimum number of entity labels per sample. Each sample
-            asks for a random subset of at least this many labels.
+            asks to mention a random subset of at least this many labels, and
+            every mention of any label is annotated.
         domain: Description of the domain/topic for generated text.
         tone: Writing style (e.g., "professional", "casual", "technical").
         length: Expected length of generated text (e.g., "2-3 sentences").
@@ -86,7 +100,7 @@ class NERStructuredConfig(BaseModel):
     """
 
     task: Literal["ner"] = "ner"
-    entities: list[str] = Field(..., min_length=1)
+    entities: list[NEREntity] = Field(..., min_length=1)
     min_entities: int = Field(1, ge=1)
     domain: str | list[str]
     tone: str | list[str]
@@ -96,18 +110,16 @@ class NERStructuredConfig(BaseModel):
     constraints: list[str] | None = []
     examples: list[NERExample] | None = []
 
-    @field_validator("entities")
+    @field_validator("entities", mode="before")
     @classmethod
-    def validate_entities(cls, v: list[str]) -> list[str]:
-        """Ensure at least one entity is specified."""
-        if not v:
-            raise ValueError("At least one entity required")
-        return v
+    def validate_entities(cls, v: list) -> list:
+        """A plain name is a label without description."""
+        return [{"name": e} if isinstance(e, str) else e for e in v]
 
     @property
     def labels(self) -> list[str]:
         """Configured entity labels."""
-        return self.entities
+        return [entity.name for entity in self.entities]
 
 
 class TextCatCategory(BaseModel):
@@ -185,7 +197,7 @@ def render_prompt(
     """Render the prompts for one sample, varied per sample.
 
     Picks one value for list-valued domain, tone and length. For NER, asks for a
-    random subset of at least min_entities labels. For textcat, picks the
+    random subset of at least min_entities labels to mention. For textcat, picks the
     category by index, so samples rotate through the categories.
 
     Args:
@@ -207,9 +219,9 @@ def render_prompt(
         if isinstance(values[key], list):
             values[key] = rng.choice(values[key])
     if config.task == "ner":
-        n = len(config.entities)
+        n = len(config.labels)
         k = rng.randint(min(config.min_entities, n), n)
-        values["entities"] = rng.sample(config.entities, k)
+        values["mention"] = rng.sample(config.labels, k)
     else:
         values["target_category"] = values["categories"][index % len(config.categories)]
 

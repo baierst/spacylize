@@ -6,8 +6,7 @@ validation report.
 
 from pathlib import Path
 
-import spacy
-from spacy.tokens import DocBin
+from spacylize.data import load_docs, save_docs
 
 
 class DataCleaner:
@@ -27,7 +26,7 @@ class DataCleaner:
         """Initialize the DataCleaner.
 
         Args:
-            dataset_path: Path to the SpaCy dataset file (.spacy).
+            dataset_path: Path to the dataset file (.spacy or .txt).
             remove: Indices of the documents to remove, as shown in the report.
             output_path: Where to write the cleaned dataset. Overwrites the
                 dataset if None.
@@ -44,9 +43,8 @@ class DataCleaner:
         Returns:
             Path: Path of the cleaned dataset.
         """
-        vocab = spacy.blank("en").vocab
-        docs = list(DocBin().from_disk(self.dataset_path).get_docs(vocab))
+        docs = load_docs(self.dataset_path)
         kept = [doc for i, doc in enumerate(docs) if i not in self.remove]
-        DocBin(docs=kept, store_user_data=True).to_disk(self.output_path)
+        save_docs(kept, self.output_path)
         self.removed, self.total = len(docs) - len(kept), len(docs)
         return self.output_path
