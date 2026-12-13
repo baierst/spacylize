@@ -280,3 +280,33 @@ def test_run_skips_topic_check_without_domain(
     mock_topic_score.assert_not_called()
     docs = list(DocBin().from_disk(output_path).get_docs(spacy.blank("en").vocab))
     assert [doc.user_data.get("topic_score") for doc in docs] == [None]
+
+
+@patch("spacylize.generator.SAVE_EVERY", 2)
+@patch("spacylize.generator.load_llm_config")
+@patch("spacylize.generator.load_prompt_config")
+@patch("spacylize.generator.LLMClient")
+def test_run_saves_every_few_samples(
+    mock_llm_client_cls, mock_load_prompt_config, mock_load_llm_config, tmp_path
+):
+    output_path = tmp_path / "docs.spacy"
+    saved = []
+
+    def answer(*args: object, **kwargs: object) -> str:
+        # What is on disk while the run is still going
+        saved.append(
+            len(DocBin().from_disk(output_path)) if output_path.exists() else 0
+        )
+        return "Hello [John](PERSON)."
+
+    mock_llm_client_cls.return_value.generate.side_effect = answer
+
+    DataGenerator(
+        llm_config_path=Path("llm.yaml"),
+        prompt_config_path=Path("prompt.yaml"),
+        n_samples=5,
+        output_path=output_path,
+    ).run()
+
+    assert saved == [0, 0, 2, 2, 4]
+    assert len(DocBin().from_disk(output_path)) == 5

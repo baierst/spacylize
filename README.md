@@ -37,24 +37,29 @@ For development: `uv sync --group dev`, then `uv run ruff format --check .`, `uv
 
 ## Prompt configuration
 
-A `prompt.yaml` describes what to generate; templates turn it into the prompts. The prompt is rendered for
-every sample, so samples vary. NER example:
+A `prompt.yaml` describes the task and its labels, and what to generate; templates turn it into the
+prompts. The prompt is rendered for every sample, so samples vary. NER example:
 
 ```yaml
 task: ner
-entities: [PRODUCT_TYPE, BRAND, MODEL, COLOR]
-min_entities: 1   # optional, default: 1 (random subset per sample)
-domain: "tech product descriptions"
-tone:             # text or list (one picked per sample)
-  - "professional marketing copy"
-  - "concise and factual"
+entities:         # a name, or a name with a description (what it covers, and what not)
+  - name: BRAND
+    description: "the manufacturer, e.g. Sony; never includes the model name"
+  - name: MODEL
+    description: "the model name without the brand, e.g. WH-1000XM5"
+  - COLOR
+min_entities: 1   # optional, default: 1 (each sample mentions a random subset)
+domain:           # text or list (one picked per sample), also for tone and length
+  - "smartphone listings in an online shop"
+  - "headphone product descriptions"
+tone: "concise and factual"
 length: "2-3 sentences"
 language: "en"    # optional, default: "en"
 temperature: 0.7  # optional, default: provider default
 constraints:      # optional
-  - "Use realistic, coherent values"
+  - "Use real, existing brands and model names"
 examples:         # optional, few-shot examples
-  - text: "The [iPhone 15](MODEL) by [Apple](BRAND) in [Black](COLOR)."
+  - text: "The [Sony](BRAND) [WH-1000XM5](MODEL) in [Black](COLOR)."
 ```
 
 For text classification, use `task: textcat` and `categories` (each with `name` and `description`, at least
@@ -69,9 +74,10 @@ Keep everything for one model in one folder (the examples use this layout):
 my-project/
   llm.yaml          # LLM settings
   prompt.yaml       # task, labels, domain, ...
+  reference.spacy   # real texts to evaluate on
   train.cfg         # optional spaCy training config
-  data/             # data.spacy, clean.spacy, splits/{train,dev,test}.spacy
-  reports/          # validation reports
+  data/             # data.spacy, clean.spacy, splits/{train,dev}.spacy
+  reports/          # validation and evaluation reports
   model/            # training output
 ```
 
@@ -80,23 +86,28 @@ commands detect it from the data.
 
 ## Usage
 
-**1. Generate** training data. The rendered prompts of one sample are saved next to the output for review.
+The model is trained on generated data and evaluated on a **reference set** of real texts: generated
+test data comes from the same LLM as the training data and hides how the model does on real texts.
+
+**1. Reference set**: annotate 50-100 real texts, e.g. with an annotation tool, and save them as a
+`.spacy` file. Never train on it. The NER example comes with one, `examples/ner/reference.spacy`.
+
+**2. Generate** training data. The rendered prompts of one sample are saved next to the output for review.
 
 ```bash
 spacylize generate \
   --llm-config-path examples/ner/llm.yaml \
   --prompt-config-path examples/ner/prompt.yaml \
-  --n-samples 100 \
+  --n-samples 200 \
   --output-path examples/ner/data/data.spacy \
-  --topic-check \
-  --append
+  --topic-check
 ```
 
 Optional: `--n-samples` (default 10), `--output-path` (default `data/output.spacy`), `--topic-check`
 (scores each sample against the domain; needs `ollama pull nimble`), `--append` (adds to an existing
 file; by default it is overwritten after asking).
 
-**2. Validate** the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
+**3. Validate** the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
 the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup) and a
 list of all documents to filter and select for removal.
 
@@ -111,7 +122,7 @@ spacylize validate \
 Optional: `--prompt-config` (flags labels that are not configured), `--open` (opens the report in the
 browser).
 
-**3. Clean**: remove the documents selected in the report (the report shows this command).
+**4. Clean**: remove the documents selected in the report (the report shows this command).
 
 ```bash
 spacylize clean \
@@ -124,26 +135,27 @@ Optional: `--output` (writes a new file; by default the dataset is overwritten a
 
 The numbers refer to the validated dataset, so run `validate` again before selecting more.
 
-**4. Split**: shuffle the dataset and split it into named sets.
+**5. Split**: shuffle the dataset and split it into named sets.
 
 ```bash
 spacylize split \
   --input examples/ner/data/clean.spacy \
   --output-folder examples/ner/data/splits \
-  --split train=0.8 --split dev=0.1 --split test=0.1 \
+  --split train=0.8 --split dev=0.2 \
   --seed 42
 ```
 
 Each `--split NAME=FRACTION` writes `<output-folder>/<NAME>.spacy`; use as many as you need, the
 fractions must sum to 1. Default: `train=0.8`, `dev=0.2`.
 
-**5. Train** a spaCy pipeline with spaCy's own trainer. The dev set picks the best model.
+**6. Train** a spaCy pipeline with spaCy's own trainer. The dev set picks the best model.
 
 ```bash
 spacylize train \
   --train examples/ner/data/splits/train.spacy \
   --dev examples/ner/data/splits/dev.spacy \
-  --output examples/ner/model
+  --output examples/ner/model \
+  --base-model en_core_web_sm
 ```
 
 The output folder holds `model-best/` and `model-last/`, the full spaCy config used (`config.cfg`) and a
@@ -154,17 +166,21 @@ Optional: `--config` (a spaCy training config; by default one is generated for t
 `--base-model` (fine-tune a spaCy model, e.g. `en_core_web_sm`, or a model folder; if the model is not
 installed, spacylize offers to download it; it keeps its own labels), `--gpu-id` (default -1, the CPU).
 
-**6. Evaluate** the model on the test set, which training has not seen. This prints precision, recall and
-F1 per label and overall, and writes them to `<output-folder>/<data>_eval.json`.
+**7. Evaluate** the model on the reference set. This prints the scores and errors per label and the weak
+labels, and writes them to `<output-folder>/<data>_eval.json`.
 
 ```bash
 spacylize evaluate \
   --model examples/ner/model/model-best \
-  --data examples/ner/data/splits/test.spacy \
+  --data examples/ner/reference.spacy \
   --output-folder examples/ner/reports
 ```
 
 Optional: `--output-folder` (default `reports`).
+
+**8. Improve**: for a weak label, sharpen its description or add examples in `prompt.yaml`; the errors
+show what to fix. Then generate, train and evaluate again. Do only a few rounds, so the model is not tuned
+to the reference set.
 
 ## More examples
 

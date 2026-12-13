@@ -252,8 +252,14 @@ def test_evaluate_command(tmp_path):
         instance.run.return_value = tmp_path / "reports" / "test_eval.json"
         instance.scores = {
             "overall": {"p": 0.8, "r": 0.6, "f": 0.686},
-            "labels": {"COLOR": {"p": 0.8, "r": 0.6, "f": 0.686}},
+            "labels": {
+                "COLOR": {"p": 0.9, "r": 0.9, "f": 0.9},
+                "MODEL": {"p": 0.5, "r": 0.4, "f": 0.444},
+            },
         }
+        instance.support = {"COLOR": 20, "MODEL": 12}
+        instance.errors = {"MODEL": {"boundary": 5, "missed": 2}}
+        instance.weak_labels = ["MODEL"]
 
         result = runner.invoke(
             app, ["evaluate", "-m", str(model), "-d", str(data), "-o", str(tmp_path)]
@@ -261,8 +267,11 @@ def test_evaluate_command(tmp_path):
 
     assert result.exit_code == 0
     mock_evaluator.assert_called_once_with(model, data, tmp_path)
-    assert "COLOR" in result.output
-    assert "0.686" in result.output
+    assert "0.444" in result.output
+    assert "MODEL: 5 boundary, 2 missed" in result.output
+    assert "below overall): MODEL" in result.output
+    # The support column, with the total in the overall row
+    assert result.output.splitlines()[3].endswith("32")
 
 
 def test_evaluate_command_error_exits_cleanly(tmp_path):

@@ -25,6 +25,9 @@ from spacylize.prompt_config import (
     render_prompt,
 )
 
+# Save the generated samples every this many samples
+SAVE_EVERY = 10
+
 
 class TaskParser(ABC):
     """Base class for parsing LLM-generated annotations."""
@@ -265,7 +268,8 @@ class DataGenerator:
         Generates n_samples of annotated text using the configured LLM,
         parses the annotations using task-specific parsers, and saves
         the results to a SpaCy binary file. Failed samples are skipped (the run
-        stops after 3 failures in a row), and the samples so far are always saved.
+        stops after 3 failures in a row). The samples are saved every
+        SAVE_EVERY samples and at the end, so a stopped run keeps them.
         With topic_check, each sample then gets a topic score in doc.user_data.
         With append, the samples are added after the existing ones.
 
@@ -310,12 +314,18 @@ class DataGenerator:
                     # Drop entities with labels that are not configured
                     doc.ents = [e for e in doc.ents if e.label_ in self.config.labels]
                     docs.append(doc)
+                    if len(docs) % SAVE_EVERY == 0:
+                        self._save(existing + docs)
 
             if self.topic_check:
                 self._check_topic(docs)
         finally:
-            DocBin(docs=existing + docs, store_user_data=True).to_disk(self.output_path)
+            self._save(existing + docs)
         return self.output_path
+
+    def _save(self, docs: list[Doc]) -> None:
+        """Write the documents to the output file."""
+        DocBin(docs=docs, store_user_data=True).to_disk(self.output_path)
 
     def _check_topic(self, docs: list[Doc]) -> None:
         """Store a topic score in doc.user_data for each document.

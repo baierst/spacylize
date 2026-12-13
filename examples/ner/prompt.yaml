@@ -1,34 +1,78 @@
 task: ner
 
-# Entity definitions
+# Entity labels: a description says what a label covers (and what not); the LLM
+# sees it when generating. A plain name without description works too.
+# All labels are about the product described, not its components or accessories.
 entities:
-  - PRODUCT_TYPE
-  - BRAND
-  - MODEL
-  - COLOR
-  - STORAGE_CAPACITY
-  - SIZE
-  - MATERIAL
+  - name: PRODUCT_TYPE
+    description: 'the generic kind of product, e.g. "laptop", "wireless earbuds", "4K monitor"; never a model name, an accessory (charger, case) or a component'
+  - name: BRAND
+    description: 'the manufacturer, e.g. "Sony", "Lenovo"; never includes the model name; not of components (Intel, NVIDIA) or platforms (Google TV)'
+  - name: MODEL
+    description: 'the model name without the brand, e.g. "WH-1000XM5", "ThinkPad X1 Carbon"; it ends before the product type, size or color (in "Sony WH-1000XM5 Wireless Headphones - Black" only "WH-1000XM5"); not components like "Core i7" or "RTX 4060"'
+  - name: COLOR
+    description: 'the product color, also marketing color names, e.g. "Midnight", "Sage Green", "Natural Titanium"'
+  - name: STORAGE_CAPACITY
+    description: 'built-in storage only, e.g. "512GB", "2TB"; not RAM, battery or rpm'
+  - name: SIZE
+    description: 'screen size or physical dimensions, e.g. "6.1-inch", "45mm", "27 inches"'
+  - name: MATERIAL
+    description: 'what the product is made of, e.g. "aluminum", "recycled polyester", "vegan leather", "magnesium alloy"'
+# Each sample mentions a random subset of at least this many labels
+min_entities: 2
 
-# Generation parameters
-domain: "tech product descriptions"
-# tone and length: one value per sample, picked at random, for more diverse data
+# Generation parameters: one value per sample, picked at random, for more diverse data
+domain:
+  - "smartphone listings in an online shop"
+  - "laptop product pages"
+  - "headphone and earbud product descriptions"
+  - "smartwatch and fitness tracker listings"
+  - "TV and monitor product descriptions"
+  - "camera and lens listings"
+  - "tablet and e-reader product pages"
+  - "external drive, SSD and USB stick listings"
+  - "bluetooth speaker and soundbar descriptions"
+  - "gaming console and accessory listings"
+  - "used electronics marketplace listings"
+  - "smart home device listings (smart speakers, cameras, doorbells, smart plugs)"
+  - "PC peripheral listings (keyboards, mice, webcams, microphones)"
+  - "drone, action camera and gimbal listings"
+  - "wearables like smart rings, e-readers and VR headsets"
 tone:
   - "professional marketing copy"
   - "concise and factual"
   - "enthusiastic retail copy"
+  - "terse marketplace listing, partly in note style"
+  - "neutral comparison-site summary"
+  - "online shop product title: brand, model, product type and attributes separated by dashes, pipes or commas"
+  - "short customer review"
+  - "spec-heavy listing: many technical specs (ports, RAM, processor, battery, resolution, speeds) that are NOT annotated"
 length:
+  - "1 sentence"
   - "2-3 sentences"
   - "1-2 short paragraphs"
 language: "en"
+temperature: 1.0
 
 # Quality controls
 constraints:
-  - "Use realistic, coherent values"
+  - "Use real, existing brands and model names, and vary them; do not default to Apple or Samsung"
+  - "Vary how values are written (e.g. 1TB / 1 TB / 1,000GB; 6.1-inch / 6.1\" / 6.1 inches)"
   - "Do NOT reuse the same entity text for different labels"
-  - "Do NOT invent new labels"
+  - "Leave RAM, processor, battery and other specs unannotated (e.g. 16GB RAM, 5000mAh)"
+  - "Never invent an attribute the product does not have (e.g. no storage for headphones)"
+  - "Do not annotate words that just name an attribute (e.g. \"storage\", \"size\")"
+  - "Write sizes in different ways, also with the inch sign (e.g. 14\", 6.7\")"
 
-# Few-shot examples
+# Few-shot examples. Cover the formats of real texts:
+# sentences, listing titles, spec lists and short marketplace posts.
 examples:
-  - text: "The new [iPhone 15](MODEL) by [Apple](BRAND) is a premium [Smartphone](PRODUCT_TYPE) available in [Space Gray](COLOR) with [256GB](STORAGE_CAPACITY) storage. Its [6.1 inches](SIZE) display is protected by [Titanium](MATERIAL) frame."
-    explanation: "Shows proper inline annotation format with realistic tech product details"
+  - text: "The [Sony](BRAND) [WH-1000XM5](MODEL) [wireless headphones](PRODUCT_TYPE) come in [Silver](COLOR) with a soft [synthetic leather](MATERIAL) headband."
+  - text: "Refurb [Lenovo](BRAND) [ThinkPad T14](MODEL) [laptop](PRODUCT_TYPE), [14\"](SIZE) screen, [256 GB](STORAGE_CAPACITY) SSD, 16GB RAM, minor scuffs."
+  - text: "Store up to [2TB](STORAGE_CAPACITY) on the [SanDisk](BRAND) [Extreme Pro](MODEL) [portable SSD](PRODUCT_TYPE), housed in a rugged [forged aluminum](MATERIAL) shell."
+  - text: "[Samsung](BRAND) [Galaxy Buds3 Pro](MODEL) [Wireless Earbuds](PRODUCT_TYPE) - [Silver](COLOR)"
+  - text: "[ASUS](BRAND) [Zenbook 14 OLED](MODEL) [laptop](PRODUCT_TYPE) | [14\"](SIZE) | 16GB RAM | [1TB](STORAGE_CAPACITY) SSD | [Ponder Blue](COLOR)"
+  - text: "selling my [DJI](BRAND) [Mini 4 Pro](MODEL) [drone](PRODUCT_TYPE), [grey](COLOR), barely flown, 3 batteries"
+  - text: "The [Withings](BRAND) [ScanWatch 2](MODEL) [hybrid smartwatch](PRODUCT_TYPE) pairs a [38mm](SIZE) [stainless steel](MATERIAL) case with a [Sand](COLOR) [fluoroelastomer](MATERIAL) strap."
+  - text: "[Acer](BRAND) [Nitro V 15](MODEL) [gaming laptop](PRODUCT_TYPE), [15.6\"](SIZE) FHD 144Hz, Ryzen 5 7535HS, RTX 4050, 16GB DDR5, [512GB](STORAGE_CAPACITY) SSD, HDMI 2.1, Wi-Fi 6, [Obsidian Black](COLOR)"
+  - text: "[Anker](BRAND) [737](MODEL) [power bank](PRODUCT_TYPE) with 24,000mAh, 140W USB-C output and a smart display, in [Black](COLOR)"

@@ -6,12 +6,16 @@ Length: {{ length }}
 Language: {{ language }}
 {% endif %}
 
-Annotate exactly these entities using the format [TEXT](LABEL). Write all other details as plain
-text without annotation, and never use any other label:
-
+Entity labels:
 {% for entity in entities %}
-- {{ entity }}
+- {{ entity.name }}{% if entity.description %}: {{ entity.description }}{% endif %}
+
 {% endfor %}
+
+Mention these where they fit the text: {{ mention | join(", ") }}. Never invent values that do not fit.
+Annotate EVERY mention of ANY of the labels above using the format [TEXT](LABEL), also when it is
+repeated or not in that list. Only annotate actual values, not words that just name a label.
+Leave everything else unannotated, and never use any other label.
 
 {% if examples %}
 Examples of correct format:
@@ -23,7 +27,6 @@ Examples of correct format:
 
 {% endfor %}
 {% endif %}
-
 {% if constraints %}
 Important rules:
 {% for constraint in constraints %}

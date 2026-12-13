@@ -12,7 +12,7 @@ from typing import Annotated
 import typer
 
 from spacylize.cleaner import DataCleaner
-from spacylize.evaluator import ModelEvaluator
+from spacylize.evaluator import MIN_SUPPORT, WEAK_MARGIN, ModelEvaluator
 from spacylize.generator import DataGenerator
 from spacylize.splitter import DataSplitter
 from spacylize.trainer import ModelTrainer, install_model, is_model_available
@@ -391,7 +391,8 @@ def evaluate_model(
         typer.Option(
             "--data",
             "-d",
-            help="Annotated data to evaluate on (.spacy), e.g. the test split.",
+            help="Annotated data to evaluate on (.spacy), ideally a reference "
+            "set of real texts.",
             exists=True,
             dir_okay=False,
         ),
@@ -407,10 +408,30 @@ def evaluate_model(
     try:
         evaluator = ModelEvaluator(model_path, data_path, output_folder)
         report = evaluator.run()
-        typer.echo(f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}")
+        typer.echo(
+            f"{'label':<20}{'precision':>10}{'recall':>10}{'f1':>10}{'support':>10}"
+        )
+        support = {**evaluator.support, "overall": sum(evaluator.support.values())}
         rows = {**evaluator.scores["labels"], "overall": evaluator.scores["overall"]}
         for label, s in rows.items():
-            typer.echo(f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}")
+            typer.echo(
+                f"{label:<20}{s['p']:>10.3f}{s['r']:>10.3f}{s['f']:>10.3f}"
+                f"{support.get(label, 0):>10}"
+            )
+        if evaluator.errors:
+            typer.echo("\nErrors per label:")
+            for label, counts in sorted(evaluator.errors.items()):
+                details = ", ".join(f"{n} {kind}" for kind, n in counts.items())
+                typer.echo(f"  {label}: {details}")
+        if evaluator.weak_labels:
+            typer.echo(
+                f"\nWeak labels (at least {MIN_SUPPORT} examples, F1 at least "
+                f"{WEAK_MARGIN} below overall): {', '.join(evaluator.weak_labels)}"
+            )
+            typer.echo(
+                "Improve their descriptions and examples in the prompt config "
+                "(see the errors above), then generate more data and train again."
+            )
         typer.echo(f"Report: {report}")
     except Exception as e:
         typer.echo(f"[Error] {e}")

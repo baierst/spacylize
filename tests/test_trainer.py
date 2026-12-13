@@ -7,7 +7,7 @@ import spacy
 from spacy.cli.init_config import init_config
 from spacy.tokens import DocBin
 
-from spacylize.trainer import ModelTrainer, install_model, is_model_available
+from spacylize.trainer import PATIENCE, ModelTrainer, install_model, is_model_available
 
 COLORS = ["red", "blue", "green", "black", "white"]
 
@@ -114,6 +114,7 @@ def test_default_config_is_generated(tmp_path: Path):
 
     assert config["nlp"]["pipeline"] == ["tok2vec", "ner"]
     assert config["paths"]["train"] == str(tmp_path / "train.spacy")
+    assert config["training"]["patience"] == PATIENCE
 
 
 def test_fine_tunes_base_model(tmp_path: Path):

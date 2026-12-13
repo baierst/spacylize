@@ -31,6 +31,10 @@ from spacylize.analysis import detect_task
 # The main score of each task in spaCy's evaluation
 MAIN_SCORE = {"ner": "ents_f", "textcat": "cats_score"}
 
+# Early stopping of the generated default config: steps without a better dev
+# score. Synthetic dev data is easy, so longer training rarely helps.
+PATIENCE = 800
+
 
 class ModelTrainer:
     """Train a spaCy pipeline for the task of the training data.
@@ -119,6 +123,7 @@ class ModelTrainer:
             config = spacy.util.load_config(self.config_path, interpolate=False)
         else:
             config = init_config(lang="en", pipeline=[self.task], optimize="efficiency")
+            config["training"]["patience"] = PATIENCE
 
         if self.base_model:
             base = spacy.load(self.base_model)
