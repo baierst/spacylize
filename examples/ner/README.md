@@ -25,6 +25,7 @@ The exact definitions are the descriptions in `prompt.yaml`.
 
 - Ollama running with `gemma4` pulled (`ollama pull gemma4`), see the main README
 - For `--topic-check`: `ollama pull nimble`
+- For the transformer model: `uv sync --extra transformers`, ideally a GPU
 - Alternatively, switch `llm.yaml` to a cloud model (e.g. Anthropic with `ANTHROPIC_API_KEY`)
 
 ## Generate, validate, clean, split and train
@@ -70,8 +71,11 @@ spacylize train \
   --train examples/ner/data/splits/train.spacy \
   --dev examples/ner/data/splits/dev.spacy \
   --output examples/ner/model \
-  --base-model en_core_web_sm
+  --transformer
 ```
+
+This trains a transformer model (roberta-base), on the GPU if available. Without a GPU, use
+`--base-model en_core_web_sm` instead of `--transformer`: much faster, but less accurate.
 
 ## Evaluate and improve
 

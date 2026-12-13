@@ -32,6 +32,7 @@ pipeline is trained on it.
 
 - ✅ Train/dev/test split (any number of named sets)
 - ✅ Training interface, with saved hyperparameters so runs can be reproduced
+- ✅ Transformer models (optional extra), trained on a GPU if available
 - ✅ Evaluation with per-label metrics
 - ✅ Feedback loop: evaluation on a reference set points to weak labels and their errors, to improve the prompt config
 - ✅ Reference set of realistic texts for the NER example (labelled, checked by hand)

@@ -33,6 +33,8 @@ max_tokens: 1024           # optional, default: 1024
 think: false               # optional; false makes gemma4 much faster
 ```
 
+For `train --transformer`: `uv sync --extra transformers` (adds PyTorch).
+
 For development: `uv sync --group dev`, then `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy` and `uv run pytest`.
 
 ## Prompt configuration
@@ -164,7 +166,9 @@ and pass it back with `--config examples/ner/model/config.cfg`; the seed is in t
 
 Optional: `--config` (a spaCy training config; by default one is generated for the task),
 `--base-model` (fine-tune a spaCy model, e.g. `en_core_web_sm`, or a model folder; if the model is not
-installed, spacylize offers to download it; it keeps its own labels), `--gpu-id` (default -1, the CPU).
+installed, spacylize offers to download it; it keeps its own labels), `--transformer` (roberta-base: more
+accurate, much slower without a GPU; needs the `transformers` extra), `--gpu-id` (default -1, the CPU; with
+`--transformer`, a GPU is used if available).
 
 **7. Evaluate** the model on the reference set. This prints the scores and errors per label and the weak
 labels, and writes them to `<output-folder>/<data>_eval.json`.
