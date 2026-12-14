@@ -93,7 +93,6 @@ class NERStructuredConfig(BaseModel):
         tone: Writing style (e.g., "professional", "casual", "technical").
         length: Expected length of generated text (e.g., "2-3 sentences").
         domain, tone and length can also be lists; one value is picked per sample.
-        language: ISO language code (e.g., "en", "de", "es").
         temperature: Optional LLM temperature (0.0-1.0). Omitted if None.
         constraints: Additional rules or constraints for generation.
         examples: Few-shot examples to guide the LLM.
@@ -105,7 +104,6 @@ class NERStructuredConfig(BaseModel):
     domain: str | list[str]
     tone: str | list[str]
     length: str | list[str]
-    language: str | None = "en"
     temperature: float | None = Field(None, ge=0.0, le=1.0)
     constraints: list[str] | None = []
     examples: list[NERExample] | None = []
@@ -158,7 +156,6 @@ class TextCatStructuredConfig(BaseModel):
         tone: Writing style (e.g., "professional", "casual", "marketing").
         length: Expected length of generated text (e.g., "2-3 sentences").
         domain, tone and length can also be lists; one value is picked per sample.
-        language: ISO language code (e.g., "en", "de", "es").
         temperature: Optional LLM temperature (0.0-1.0). Omitted if None.
         constraints: Additional rules or constraints for generation.
         examples: Few-shot examples to guide the LLM.
@@ -169,7 +166,6 @@ class TextCatStructuredConfig(BaseModel):
     domain: str | list[str]
     tone: str | list[str]
     length: str | list[str]
-    language: str | None = "en"
     temperature: float | None = Field(None, ge=0.0, le=1.0)
     constraints: list[str] | None = []
     examples: list[TextCatExample] | None = []

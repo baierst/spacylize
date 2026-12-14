@@ -1,6 +1,6 @@
 [project]
 name = "spacylize"
-version = "0.0.1"
+version = "0.0.2"
 description = "Distills large language models into compact spaCy models via generated, validated training data."
 authors = [
     { name = "Stephan Baier" }

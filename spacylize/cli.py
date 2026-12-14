@@ -350,7 +350,7 @@ def train_pipeline(
         typer.Option(
             "--transformer",
             help="Train a transformer model (roberta-base): more accurate on "
-            "real texts, much slower without a GPU. Needs the transformers "
+            "realistic texts, much slower without a GPU. Needs the transformers "
             "extra.",
         ),
     ] = False,
@@ -410,7 +410,7 @@ def evaluate_model(
             "--data",
             "-d",
             help="Annotated data to evaluate on (.spacy), ideally a reference "
-            "set of real texts.",
+            "set of realistic texts.",
             exists=True,
             dir_okay=False,
         ),

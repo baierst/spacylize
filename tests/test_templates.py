@@ -32,7 +32,6 @@ def test_ner_template_render_basic():
         "domain": "news articles",
         "tone": "professional",
         "length": "2-3 sentences",
-        "language": "en",
         "temperature": 0.7,
         "constraints": [],
         "examples": [],
@@ -61,7 +60,6 @@ def test_ner_template_render_with_examples():
         "domain": "test domain",
         "tone": "casual",
         "length": "1 sentence",
-        "language": "en",
         "temperature": 0.5,
         "constraints": ["Be realistic"],
         "examples": [
@@ -79,27 +77,6 @@ def test_ner_template_render_with_examples():
     assert "Be realistic" in user_prompt
 
 
-def test_ner_template_render_non_english():
-    """Test NER template with non-English language."""
-    config = {
-        "task": "ner",
-        "entities": [{"name": "PERSON", "description": "a person"}],
-        "mention": ["PERSON"],
-        "domain": "news",
-        "tone": "formal",
-        "length": "1-2 sentences",
-        "language": "de",
-        "temperature": 0.7,
-        "constraints": [],
-        "examples": [],
-    }
-
-    system_prompt, user_prompt = NERTemplate.render(config)
-
-    # Check language is mentioned
-    assert "de" in system_prompt or "de" in user_prompt
-
-
 def test_textcat_template_render_basic():
     """Test TextCat template rendering with basic config."""
     config = {
@@ -111,7 +88,6 @@ def test_textcat_template_render_basic():
         "domain": "product descriptions",
         "tone": "marketing",
         "length": "2-3 sentences",
-        "language": "en",
         "temperature": 0.8,
         "constraints": [],
         "examples": [],
@@ -142,7 +118,6 @@ def test_textcat_template_render_with_examples():
         "domain": "products",
         "tone": "professional",
         "length": "1 sentence",
-        "language": "en",
         "temperature": 0.7,
         "constraints": ["Be specific"],
         "examples": [{"text": "A wireless keyboard.", "category": "Tech"}],
@@ -156,26 +131,3 @@ def test_textcat_template_render_with_examples():
 
     # Check constraints are included
     assert "Be specific" in user_prompt
-
-
-def test_textcat_template_render_non_english():
-    """Test TextCat template with non-English language."""
-    config = {
-        "task": "textcat",
-        "categories": [
-            {"name": "Cat1", "description": "desc1"},
-            {"name": "Cat2", "description": "desc2"},
-        ],
-        "domain": "test",
-        "tone": "casual",
-        "length": "1 sentence",
-        "language": "es",
-        "temperature": 0.7,
-        "constraints": [],
-        "examples": [],
-    }
-
-    system_prompt, user_prompt = TextCatTemplate.render(config)
-
-    # Check language is mentioned
-    assert "es" in system_prompt or "es" in user_prompt
