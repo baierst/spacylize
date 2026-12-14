@@ -98,8 +98,10 @@
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.json_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.json_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.png_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.png_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.html_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.html_path</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.issues"><code class="docutils literal notranslate"><span class="pre">DataValidator.issues</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.__init__"><code class="docutils literal notranslate"><span class="pre">DataValidator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.run"><code class="docutils literal notranslate"><span class="pre">DataValidator.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/validator.html#spacylize.validator.DataValidator.documents_with_issues"><code class="docutils literal notranslate"><span class="pre">DataValidator.documents_with_issues()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -482,11 +484,85 @@ labels, and writes them to <code class="docutils literal notranslate"><span clas
 show what to fix. Then generate, train and evaluate again. Do only a few rounds, so the model is not tuned
 to the reference set.</p>
 </section>
+<section id="python-api">
+<h2>Python API<a class="headerlink" href="#python-api" title="Link to this heading"></a></h2>
+<p>Every command is a class you can use from Python. Configure it when creating it, call <code class="docutils literal notranslate"><span class="pre">run()</span></code>, which returns
+the files it wrote, and read the results from the object afterwards:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">spacylize</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">DataCleaner</span><span class="p">,</span>
+    <span class="n">DataGenerator</span><span class="p">,</span>
+    <span class="n">DataSplitter</span><span class="p">,</span>
+    <span class="n">DataValidator</span><span class="p">,</span>
+    <span class="n">ModelEvaluator</span><span class="p">,</span>
+    <span class="n">ModelTrainer</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">project</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;my-project&quot;</span><span class="p">)</span>
+<span class="n">prompt</span> <span class="o">=</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;prompt.yaml&quot;</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">DataGenerator</span><span class="p">(</span>
+    <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;llm.yaml&quot;</span><span class="p">,</span> <span class="n">prompt</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;data/data.spacy&quot;</span>
+<span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">validator</span> <span class="o">=</span> <span class="n">DataValidator</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;reports&quot;</span><span class="p">,</span> <span class="n">prompt</span><span class="p">)</span>
+<span class="n">validator</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">clean</span> <span class="o">=</span> <span class="n">DataCleaner</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> <span class="n">validator</span><span class="o">.</span><span class="n">documents_with_issues</span><span class="p">(),</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;data/clean.spacy&quot;</span>
+<span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">splits</span> <span class="o">=</span> <span class="n">DataSplitter</span><span class="p">(</span><span class="n">clean</span><span class="p">,</span> <span class="p">{</span><span class="s2">&quot;train&quot;</span><span class="p">:</span> <span class="mf">0.8</span><span class="p">,</span> <span class="s2">&quot;dev&quot;</span><span class="p">:</span> <span class="mf">0.2</span><span class="p">},</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;data/splits&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="n">model</span> <span class="o">=</span> <span class="n">ModelTrainer</span><span class="p">(</span><span class="n">splits</span><span class="p">[</span><span class="s2">&quot;train&quot;</span><span class="p">],</span> <span class="n">splits</span><span class="p">[</span><span class="s2">&quot;dev&quot;</span><span class="p">],</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;model&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="n">evaluator</span> <span class="o">=</span> <span class="n">ModelEvaluator</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;reference.spacy&quot;</span><span class="p">,</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">&quot;reports&quot;</span><span class="p">)</span>
+<span class="n">evaluator</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">evaluator</span><span class="o">.</span><span class="n">weak_labels</span><span class="p">,</span> <span class="n">evaluator</span><span class="o">.</span><span class="n">errors</span><span class="p">)</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Class</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">run()</span></code> returns</p></th>
+<th class="head"><p>Results on the object</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DataGenerator</span></code></p></td>
+<td><p>the dataset</p></td>
+<td></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></p></td>
+<td><p>the reports (<code class="docutils literal notranslate"><span class="pre">json</span></code>, <code class="docutils literal notranslate"><span class="pre">png</span></code>, <code class="docutils literal notranslate"><span class="pre">html</span></code>)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">issues</span></code>, <code class="docutils literal notranslate"><span class="pre">documents_with_issues()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></p></td>
+<td><p>the cleaned dataset</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">removed</span></code>, <code class="docutils literal notranslate"><span class="pre">total</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataSplitter</span></code></p></td>
+<td><p>a dataset per set name</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">counts</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></p></td>
+<td><p>the best model</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scores</span></code>, <code class="docutils literal notranslate"><span class="pre">main_score</span></code>, <code class="docutils literal notranslate"><span class="pre">task</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ModelEvaluator</span></code></p></td>
+<td><p>the report</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scores</span></code>, <code class="docutils literal notranslate"><span class="pre">support</span></code>, <code class="docutils literal notranslate"><span class="pre">errors</span></code>, <code class="docutils literal notranslate"><span class="pre">weak_labels</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">documents_with_issues()</span></code> without arguments selects every document with an issue; pass issue names to select
+only some, e.g. <code class="docutils literal notranslate"><span class="pre">{&quot;duplicate&quot;,</span> <span class="pre">&quot;off-topic&quot;}</span></code>. A complete script: <a class="reference external" href="https://github.com/baierst/spacylize/tree/main/examples/python_api">Python API example</a>.</p>
+</section>
 <section id="more-examples">
 <h2>More examples<a class="headerlink" href="#more-examples" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p><a class="reference external" href="https://github.com/baierst/spacylize/tree/main/examples/ner">NER: product attributes from e-commerce descriptions</a></p></li>
 <li><p><a class="reference external" href="https://github.com/baierst/spacylize/tree/main/examples/textcat">Text classification: product categories</a></p></li>
+<li><p><a class="reference external" href="https://github.com/baierst/spacylize/tree/main/examples/python_api">Python API: the NER example in one script</a></p></li>
 </ul>
 </section>
 </section>

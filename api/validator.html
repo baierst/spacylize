@@ -99,8 +99,10 @@
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.json_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.json_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.png_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.png_path</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.html_path"><code class="docutils literal notranslate"><span class="pre">DataValidator.html_path</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.issues"><code class="docutils literal notranslate"><span class="pre">DataValidator.issues</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.__init__"><code class="docutils literal notranslate"><span class="pre">DataValidator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.run"><code class="docutils literal notranslate"><span class="pre">DataValidator.run()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#spacylize.validator.DataValidator.documents_with_issues"><code class="docutils literal notranslate"><span class="pre">DataValidator.documents_with_issues()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -399,6 +401,13 @@ tasks. Outputs both JSON reports and visualization plots.</p>
 <dd><p>Path where the HTML dashboard will be saved.</p>
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="spacylize.validator.DataValidator.issues">
+<span class="sig-name descname"><span class="pre">issues</span></span><a class="headerlink" href="#spacylize.validator.DataValidator.issues" title="Link to this definition"></a></dt>
+<dd><p>Issues per document index (see <code class="docutils literal notranslate"><span class="pre">analysis.ISSUES</span></code>), only for
+documents with issues, filled by <a class="reference internal" href="#spacylize.validator.DataValidator.run" title="spacylize.validator.DataValidator.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="spacylize.validator.DataValidator.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataset_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prompt_config_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/validator.html#DataValidator.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.validator.DataValidator.__init__" title="Link to this definition"></a></dt>
@@ -435,6 +444,28 @@ and the HTML dashboard.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="spacylize.validator.DataValidator.documents_with_issues">
+<span class="sig-name descname"><span class="pre">documents_with_issues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">issues</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/validator.html#DataValidator.documents_with_issues"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.validator.DataValidator.documents_with_issues" title="Link to this definition"></a></dt>
+<dd><p>Indices of the documents with any of the given issues, after <a class="reference internal" href="#spacylize.validator.DataValidator.run" title="spacylize.validator.DataValidator.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a>.</p>
+<p>The indices can be passed to <code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code> to remove these documents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>issues</strong> (<em>set</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Issue names, see <code class="docutils literal notranslate"><span class="pre">analysis.ISSUES</span></code>. All documents with any
+issue if None.</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If <a class="reference internal" href="#spacylize.validator.DataValidator.run" title="spacylize.validator.DataValidator.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> was not called yet.</p></li>
+<li><p><strong>ValueError</strong> – If an issue name is unknown.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>set[int]</p>
 </dd>
 </dl>
 </dd></dl>
