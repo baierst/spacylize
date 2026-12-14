@@ -111,8 +111,8 @@ Optional: `--n-samples` (default 10), `--output-path` (default `data/output.spac
 file; by default it is overwritten after asking).
 
 **3. Validate** the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
-the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup) and a
-list of all documents to filter and select for removal.
+the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup, too short
+or too long texts) and a list of all documents to filter and select for removal.
 
 ```bash
 spacylize validate \
@@ -122,8 +122,8 @@ spacylize validate \
   --open
 ```
 
-Optional: `--prompt-config` (flags labels that are not configured), `--open` (opens the report in the
-browser).
+Optional: `--prompt-config` (flags labels that are not configured and texts that do not have the configured
+`length`, given in sentences, paragraphs or words), `--open` (opens the report in the browser).
 
 **4. Clean**: remove the documents selected in the report (the report shows this command).
 

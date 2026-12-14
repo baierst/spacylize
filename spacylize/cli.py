@@ -144,7 +144,7 @@ def validate_dataset(
             "--prompt-config",
             "--prompt-config-path",
             help="Prompt configuration YAML used to create the dataset. If given, "
-            "the dataset labels are checked against the configured labels.",
+            "the dataset labels and document lengths are checked against it.",
             exists=True,
             file_okay=True,
             dir_okay=False,
