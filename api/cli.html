@@ -124,6 +124,8 @@
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="analysis.html#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>
@@ -345,12 +347,12 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>llm_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1448e7950&gt;</em><em>]</em>)</p></li>
-<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b144ccba90&gt;</em><em>]</em>)</p></li>
-<li><p><strong>n_samples</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b16860abd0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b145ef5e10&gt;</em><em>]</em>)</p></li>
-<li><p><strong>topic_check</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14491d690&gt;</em><em>]</em>)</p></li>
-<li><p><strong>append</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b144898690&gt;</em><em>]</em>)</p></li>
+<li><p><strong>llm_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e6657cc950&gt;</em><em>]</em>)</p></li>
+<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e6419be950&gt;</em><em>]</em>)</p></li>
+<li><p><strong>n_samples</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e641b895d0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e643a60f50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>topic_check</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e641a6df90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>append</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e6464a6710&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -366,10 +368,10 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14461d790&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1444ecb50&gt;</em><em>]</em>)</p></li>
-<li><p><strong>open_dashboard</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1444ec650&gt;</em><em>]</em>)</p></li>
-<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1444ec310&gt;</em><em>]</em>)</p></li>
+<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64184a890&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e641849890&gt;</em><em>]</em>)</p></li>
+<li><p><strong>open_dashboard</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e641790fd0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>prompt_config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e641790750&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -385,9 +387,9 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1444ec750&gt;</em><em>]</em>)</p></li>
-<li><p><strong>remove</strong> (<em>Annotated</em><em>[</em><em>str</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462eed0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462fd50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>dataset</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e641790ad0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>remove</strong> (<em>Annotated</em><em>[</em><em>str</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182f290&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182d490&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -403,10 +405,10 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_file</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462f010&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462e9d0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>splits</strong> (<em>Annotated</em><em>[</em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462ea90&gt;</em><em>]</em>)</p></li>
-<li><p><strong>seed</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b144c82810&gt;</em><em>]</em>)</p></li>
+<li><p><strong>input_file</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182cd90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182e4d0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>splits</strong> (<em>Annotated</em><em>[</em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182d9d0&gt;</em><em>]</em>)</p></li>
+<li><p><strong>seed</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182d350&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -422,13 +424,13 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>train_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462d490&gt;</em><em>]</em>)</p></li>
-<li><p><strong>dev_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462d1d0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462d590&gt;</em><em>]</em>)</p></li>
-<li><p><strong>config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462c4d0&gt;</em><em>]</em>)</p></li>
-<li><p><strong>base_model</strong> (<em>Annotated</em><em>[</em><em>str</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14462e550&gt;</em><em>]</em>)</p></li>
-<li><p><strong>gpu_id</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b144bcd350&gt;</em><em>]</em>)</p></li>
-<li><p><strong>transformer</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b14467d010&gt;</em><em>]</em>)</p></li>
+<li><p><strong>train_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182e450&gt;</em><em>]</em>)</p></li>
+<li><p><strong>dev_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182dc50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182e650&gt;</em><em>]</em>)</p></li>
+<li><p><strong>config_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182ed90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>base_model</strong> (<em>Annotated</em><em>[</em><em>str</em><em> | </em><em>None</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182eb90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>gpu_id</strong> (<em>Annotated</em><em>[</em><em>int</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182fb10&gt;</em><em>]</em>)</p></li>
+<li><p><strong>transformer</strong> (<em>Annotated</em><em>[</em><em>bool</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182f750&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -444,9 +446,9 @@ using LLM-powered data generation.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>model_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1446b7990&gt;</em><em>]</em>)</p></li>
-<li><p><strong>data_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1446b5910&gt;</em><em>]</em>)</p></li>
-<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x75b1446b4e90&gt;</em><em>]</em>)</p></li>
+<li><p><strong>model_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182ef50&gt;</em><em>]</em>)</p></li>
+<li><p><strong>data_path</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182f210&gt;</em><em>]</em>)</p></li>
+<li><p><strong>output_folder</strong> (<em>Annotated</em><em>[</em><em>Path</em><em>, </em><em>&lt;typer.models.OptionInfo object at 0x72e64182f110&gt;</em><em>]</em>)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>

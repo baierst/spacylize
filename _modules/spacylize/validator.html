@@ -121,6 +121,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>
@@ -388,7 +390,8 @@
 <span class="sd">            dataset_path: Path to the SpaCy dataset file (.spacy) to validate.</span>
 <span class="sd">            output_folder: Directory where validation reports will be saved.</span>
 <span class="sd">            prompt_config_path: Optional prompt config. If given, the dataset labels</span>
-<span class="sd">                are checked against the configured labels.</span>
+<span class="sd">                are checked against the configured labels, and the document</span>
+<span class="sd">                lengths against the configured length.</span>
 
 <span class="sd">        Raises:</span>
 <span class="sd">            ValueError: If the task cannot be detected.</span>
@@ -398,8 +401,12 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">nlp</span> <span class="o">=</span> <span class="n">spacy</span><span class="o">.</span><span class="n">blank</span><span class="p">(</span><span class="s2">&quot;en&quot;</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">lengths</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">prompt_config_path</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">load_structured_config</span><span class="p">(</span><span class="n">prompt_config_path</span><span class="p">)</span><span class="o">.</span><span class="n">labels</span>
+            <span class="n">config</span> <span class="o">=</span> <span class="n">load_structured_config</span><span class="p">(</span><span class="n">prompt_config_path</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">labels</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">labels</span>
+            <span class="n">length</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">length</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">lengths</span> <span class="o">=</span> <span class="p">[</span><span class="n">length</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">length</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">task</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">detect_task</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_load_docs</span><span class="p">())</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Detected task type: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
@@ -611,7 +618,16 @@
             <span class="n">report</span><span class="p">[</span><span class="s2">&quot;quality&quot;</span><span class="p">][</span><span class="s2">&quot;label_check&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">check_labels</span><span class="p">(</span>
                 <span class="n">docs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span>
             <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">issues</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">find_issues</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">lengths</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">length_check</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">check_length</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lengths</span><span class="p">)</span>
+            <span class="n">report</span><span class="p">[</span><span class="s2">&quot;quality&quot;</span><span class="p">][</span><span class="s2">&quot;length_check&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="n">length_check</span>
+            <span class="k">if</span> <span class="n">length_check</span><span class="p">[</span><span class="s2">&quot;not_understood&quot;</span><span class="p">]:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                    <span class="s2">&quot;Length not checked, cannot read: &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="s1">&#39;, &#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">length_check</span><span class="p">[</span><span class="s1">&#39;not_understood&#39;</span><span class="p">])</span><span class="si">}</span><span class="s2">. &quot;</span>
+                    <span class="s1">&#39;Use e.g. &quot;2-3 sentences&quot;, &quot;1 paragraph&quot; or &quot;20-40 words&quot;.&#39;</span>
+                <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">issues</span> <span class="o">=</span> <span class="n">analysis</span><span class="o">.</span><span class="n">find_issues</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">task</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">labels</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">lengths</span><span class="p">)</span>
         <span class="n">report</span><span class="p">[</span><span class="s2">&quot;issues&quot;</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">issues</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_write_json</span><span class="p">(</span><span class="n">report</span><span class="p">)</span>

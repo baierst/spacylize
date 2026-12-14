@@ -121,6 +121,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>
@@ -333,13 +335,14 @@
 <span></span><span class="sd">&quot;&quot;&quot;Dataset analysis helpers used by the validator.</span>
 
 <span class="sd">Provides duplicate detection, diversity metrics, label quality checks, the topic</span>
-<span class="sd">check and the per-document issues shown in the report.</span>
+<span class="sd">check, the length check and the per-document issues shown in the report.</span>
 <span class="sd">&quot;&quot;&quot;</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span><span class="p">,</span> <span class="n">defaultdict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">pairwise</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">spacy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">spacy.tokens</span><span class="w"> </span><span class="kn">import</span> <span class="n">Doc</span>
 
 
@@ -523,6 +526,81 @@
 
 
 
+<span class="c1"># A document is too short below half the expected minimum, and too long above</span>
+<span class="c1"># twice the expected maximum</span>
+<span class="n">LENGTH_TOLERANCE</span> <span class="o">=</span> <span class="mi">2</span>
+
+
+<div class="viewcode-block" id="parse_length">
+<a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.parse_length">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_length</span><span class="p">(</span><span class="n">length</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Read the expected length of a prompt config, e.g. &quot;2-3 sentences&quot;.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        length: A number or a range, with the unit sentences, paragraphs or</span>
+<span class="sd">            words. &quot;a&quot; and &quot;one&quot; count as 1, e.g. &quot;a short paragraph&quot;.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple: Minimum, maximum and unit (&#39;sentence&#39;, &#39;paragraph&#39; or &#39;word&#39;),</span>
+<span class="sd">        or None if the text cannot be read.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">unit</span> <span class="o">=</span> <span class="sa">r</span><span class="s2">&quot;\b[^\d]*?\b(sentence|paragraph|word)s?\b&quot;</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">length</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;(\d+)(?:\s*(?:-|–|to)\s*(\d+))?&quot;</span> <span class="o">+</span> <span class="n">unit</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">match</span><span class="p">:</span>
+        <span class="n">low</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+        <span class="k">return</span> <span class="n">low</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">match</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="ow">or</span> <span class="n">low</span><span class="p">),</span> <span class="n">match</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+    <span class="n">match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;\b(?:an?|one)&quot;</span> <span class="o">+</span> <span class="n">unit</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">match</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">match</span> <span class="k">else</span> <span class="kc">None</span></div>
+
+
+
+<div class="viewcode-block" id="check_length">
+<a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.check_length">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">check_length</span><span class="p">(</span><span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span> <span class="n">lengths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compare the length of each document with the configured lengths.</span>
+
+<span class="sd">    A document is fine if it fits any of the configured lengths, within</span>
+<span class="sd">    ``LENGTH_TOLERANCE``. Nothing is checked if a length cannot be read.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        docs: List of spaCy Doc objects.</span>
+<span class="sd">        lengths: Configured lengths, see :func:`parse_length`.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        dict: &#39;expected&#39; as the configured lengths, &#39;not_understood&#39; as the</span>
+<span class="sd">        lengths that cannot be read, and &#39;too_short&#39; and &#39;too_long&#39; as</span>
+<span class="sd">        document indices.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">parsed</span> <span class="o">=</span> <span class="p">[</span><span class="n">parse_length</span><span class="p">(</span><span class="n">length</span><span class="p">)</span> <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="n">lengths</span><span class="p">]</span>
+    <span class="n">ranges</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">parsed</span> <span class="k">if</span> <span class="n">r</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">]</span>
+    <span class="n">result</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">&quot;expected&quot;</span><span class="p">:</span> <span class="n">lengths</span><span class="p">,</span>
+        <span class="s2">&quot;not_understood&quot;</span><span class="p">:</span> <span class="p">[</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">lengths</span><span class="p">,</span> <span class="n">parsed</span><span class="p">)</span> <span class="k">if</span> <span class="n">r</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">],</span>
+        <span class="s2">&quot;too_short&quot;</span><span class="p">:</span> <span class="p">[],</span>
+        <span class="s2">&quot;too_long&quot;</span><span class="p">:</span> <span class="p">[],</span>
+    <span class="p">}</span>
+    <span class="k">if</span> <span class="n">result</span><span class="p">[</span><span class="s2">&quot;not_understood&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">ranges</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="n">nlp</span> <span class="o">=</span> <span class="n">spacy</span><span class="o">.</span><span class="n">blank</span><span class="p">(</span><span class="s2">&quot;en&quot;</span><span class="p">)</span>
+    <span class="n">nlp</span><span class="o">.</span><span class="n">add_pipe</span><span class="p">(</span><span class="s2">&quot;sentencizer&quot;</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">doc</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">docs</span><span class="p">):</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">&quot;sentence&quot;</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">nlp</span><span class="p">(</span><span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">sents</span><span class="p">)),</span>
+            <span class="s2">&quot;paragraph&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()),</span>
+            <span class="s2">&quot;word&quot;</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="ow">not</span> <span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">is_punct</span> <span class="ow">or</span> <span class="n">t</span><span class="o">.</span><span class="n">is_space</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">doc</span><span class="p">),</span>
+        <span class="p">}</span>
+        <span class="n">short</span> <span class="o">=</span> <span class="p">[</span><span class="n">size</span><span class="p">[</span><span class="n">unit</span><span class="p">]</span> <span class="o">*</span> <span class="n">LENGTH_TOLERANCE</span> <span class="o">&lt;</span> <span class="n">low</span> <span class="k">for</span> <span class="n">low</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">unit</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">]</span>
+        <span class="n">long</span> <span class="o">=</span> <span class="p">[</span><span class="n">size</span><span class="p">[</span><span class="n">unit</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">high</span> <span class="o">*</span> <span class="n">LENGTH_TOLERANCE</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">high</span><span class="p">,</span> <span class="n">unit</span> <span class="ow">in</span> <span class="n">ranges</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">long</span><span class="p">):</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">&quot;too_long&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">all</span><span class="p">(</span><span class="n">a</span> <span class="ow">or</span> <span class="n">b</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">short</span><span class="p">,</span> <span class="n">long</span><span class="p">)):</span>
+            <span class="n">result</span><span class="p">[</span><span class="s2">&quot;too_short&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+
+
 <span class="c1"># Issues that find_issues can report for a document</span>
 <span class="n">ISSUES</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s2">&quot;duplicate&quot;</span><span class="p">,</span>
@@ -530,13 +608,18 @@
     <span class="s2">&quot;label conflict&quot;</span><span class="p">,</span>
     <span class="s2">&quot;unknown label&quot;</span><span class="p">,</span>
     <span class="s2">&quot;leftover markup&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;too short&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;too long&quot;</span><span class="p">,</span>
 <span class="p">)</span>
 
 
 <div class="viewcode-block" id="find_issues">
 <a class="viewcode-back" href="../../api/analysis.html#spacylize.analysis.find_issues">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">find_issues</span><span class="p">(</span>
-    <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span> <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">labels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">docs</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Doc</span><span class="p">],</span>
+    <span class="n">task</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+    <span class="n">labels</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">lengths</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Run the validator checks on each document.</span>
 
@@ -544,6 +627,8 @@
 <span class="sd">        docs: List of spaCy Doc objects.</span>
 <span class="sd">        task: &#39;ner&#39; or &#39;textcat&#39;.</span>
 <span class="sd">        labels: Optional configured labels, to find unknown labels.</span>
+<span class="sd">        lengths: Optional configured lengths, to find too short and too long</span>
+<span class="sd">            documents.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        dict: Document index -&gt; list of issues, only for documents with issues.</span>
@@ -567,6 +652,12 @@
                 <span class="n">issues</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;unknown label&quot;</span><span class="p">)</span>
         <span class="k">if</span> <span class="s2">&quot;[&quot;</span> <span class="ow">in</span> <span class="n">doc</span><span class="o">.</span><span class="n">text</span><span class="p">:</span>
             <span class="n">issues</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;leftover markup&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">lengths</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">found</span> <span class="o">=</span> <span class="n">check_length</span><span class="p">(</span><span class="n">docs</span><span class="p">,</span> <span class="n">lengths</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">found</span><span class="p">[</span><span class="s2">&quot;too_short&quot;</span><span class="p">]:</span>
+            <span class="n">issues</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;too short&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">found</span><span class="p">[</span><span class="s2">&quot;too_long&quot;</span><span class="p">]:</span>
+            <span class="n">issues</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;too long&quot;</span><span class="p">)</span>
     <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">issues</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span></div>
 
 </pre></div>

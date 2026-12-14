@@ -124,6 +124,8 @@
 <li class="toctree-l2"><a class="reference internal" href="#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>
@@ -336,7 +338,7 @@
 <span id="validation-checks"></span><h1>Validation Checks<a class="headerlink" href="#module-spacylize.analysis" title="Link to this heading"></a></h1>
 <p>Dataset analysis helpers used by the validator.</p>
 <p>Provides duplicate detection, diversity metrics, label quality checks, the topic
-check and the per-document issues shown in the report.</p>
+check, the length check and the per-document issues shown in the report.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="spacylize.analysis.detect_task">
 <span class="sig-prename descclassname"><span class="pre">spacylize.analysis.</span></span><span class="sig-name descname"><span class="pre">detect_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">docs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/analysis.html#detect_task"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.analysis.detect_task" title="Link to this definition"></a></dt>
@@ -458,8 +460,51 @@ whitespace, so copies that differ only in these still count.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="spacylize.analysis.parse_length">
+<span class="sig-prename descclassname"><span class="pre">spacylize.analysis.</span></span><span class="sig-name descname"><span class="pre">parse_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">length</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/analysis.html#parse_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.analysis.parse_length" title="Link to this definition"></a></dt>
+<dd><p>Read the expected length of a prompt config, e.g. “2-3 sentences”.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>length</strong> (<em>str</em>) – A number or a range, with the unit sentences, paragraphs or
+words. “a” and “one” count as 1, e.g. “a short paragraph”.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Minimum, maximum and unit (‘sentence’, ‘paragraph’ or ‘word’),
+or None if the text cannot be read.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="spacylize.analysis.check_length">
+<span class="sig-prename descclassname"><span class="pre">spacylize.analysis.</span></span><span class="sig-name descname"><span class="pre">check_length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">docs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lengths</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/analysis.html#check_length"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.analysis.check_length" title="Link to this definition"></a></dt>
+<dd><p>Compare the length of each document with the configured lengths.</p>
+<p>A document is fine if it fits any of the configured lengths, within
+<code class="docutils literal notranslate"><span class="pre">LENGTH_TOLERANCE</span></code>. Nothing is checked if a length cannot be read.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>docs</strong> (<em>list</em><em>[</em><em>Doc</em><em>]</em>) – List of spaCy Doc objects.</p></li>
+<li><p><strong>lengths</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – Configured lengths, see <a class="reference internal" href="#spacylize.analysis.parse_length" title="spacylize.analysis.parse_length"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_length()</span></code></a>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>‘expected’ as the configured lengths, ‘not_understood’ as the
+lengths that cannot be read, and ‘too_short’ and ‘too_long’ as
+document indices.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="spacylize.analysis.find_issues">
-<span class="sig-prename descclassname"><span class="pre">spacylize.analysis.</span></span><span class="sig-name descname"><span class="pre">find_issues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">docs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/analysis.html#find_issues"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.analysis.find_issues" title="Link to this definition"></a></dt>
+<span class="sig-prename descclassname"><span class="pre">spacylize.analysis.</span></span><span class="sig-name descname"><span class="pre">find_issues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">docs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">task</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lengths</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/spacylize/analysis.html#find_issues"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#spacylize.analysis.find_issues" title="Link to this definition"></a></dt>
 <dd><p>Run the validator checks on each document.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -467,6 +512,8 @@ whitespace, so copies that differ only in these still count.</p>
 <li><p><strong>docs</strong> (<em>list</em><em>[</em><em>Doc</em><em>]</em>) – List of spaCy Doc objects.</p></li>
 <li><p><strong>task</strong> (<em>str</em>) – ‘ner’ or ‘textcat’.</p></li>
 <li><p><strong>labels</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Optional configured labels, to find unknown labels.</p></li>
+<li><p><strong>lengths</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – Optional configured lengths, to find too short and too long
+documents.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

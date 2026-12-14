@@ -123,6 +123,8 @@
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>
@@ -422,7 +424,8 @@ realistic texts.</p>
 (scores each sample against the domain; needs <code class="docutils literal notranslate"><span class="pre">ollama</span> <span class="pre">pull</span> <span class="pre">nimble</span></code>), <code class="docutils literal notranslate"><span class="pre">--append</span></code> (adds to an existing
 file; by default it is overwritten after asking).</p>
 <p><strong>3. Validate</strong> the data. This writes a JSON report, a PNG and an HTML report: charts, entity values,
-the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup) and a
+the issues found (duplicates, off-topic texts, label conflicts, unknown labels, leftover markup, too short
+or too long texts) and a
 list of all documents to filter and select for removal.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>validate<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--dataset<span class="w"> </span>examples/ner/data/data.spacy<span class="w"> </span><span class="se">\</span>
@@ -431,7 +434,8 @@ list of all documents to filter and select for removal.</p>
 <span class="w">  </span>--open
 </pre></div>
 </div>
-<p>Optional: <code class="docutils literal notranslate"><span class="pre">--prompt-config</span></code> (flags labels that are not configured), <code class="docutils literal notranslate"><span class="pre">--open</span></code> (opens the report in the
+<p>Optional: <code class="docutils literal notranslate"><span class="pre">--prompt-config</span></code> (flags labels that are not configured and texts that do not have the configured
+<code class="docutils literal notranslate"><span class="pre">length</span></code>, given in sentences, paragraphs or words), <code class="docutils literal notranslate"><span class="pre">--open</span></code> (opens the report in the
 browser).</p>
 <p><strong>4. Clean</strong>: remove the documents selected in the report (the report shows this command).</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>clean<span class="w"> </span><span class="se">\</span>
@@ -603,6 +607,8 @@ only some, e.g. <code class="docutils literal notranslate"><span class="pre">{&q
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/analysis.html#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>

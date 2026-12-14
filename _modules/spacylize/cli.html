@@ -121,6 +121,8 @@
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_labels"><code class="docutils literal notranslate"><span class="pre">check_labels()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.off_topic_ids"><code class="docutils literal notranslate"><span class="pre">off_topic_ids()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.duplicate_ids"><code class="docutils literal notranslate"><span class="pre">duplicate_ids()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.parse_length"><code class="docutils literal notranslate"><span class="pre">parse_length()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.check_length"><code class="docutils literal notranslate"><span class="pre">check_length()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="../../api/analysis.html#spacylize.analysis.find_issues"><code class="docutils literal notranslate"><span class="pre">find_issues()</span></code></a></li>
 </ul>
 </li>
@@ -481,7 +483,7 @@
             <span class="s2">&quot;--prompt-config&quot;</span><span class="p">,</span>
             <span class="s2">&quot;--prompt-config-path&quot;</span><span class="p">,</span>
             <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Prompt configuration YAML used to create the dataset. If given, &quot;</span>
-            <span class="s2">&quot;the dataset labels are checked against the configured labels.&quot;</span><span class="p">,</span>
+            <span class="s2">&quot;the dataset labels and document lengths are checked against it.&quot;</span><span class="p">,</span>
             <span class="n">exists</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">file_okay</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
             <span class="n">dir_okay</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
