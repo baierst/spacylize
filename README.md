@@ -40,7 +40,8 @@ For development: `uv sync --group dev`, then `uv run ruff format --check .`, `uv
 ## Prompt configuration
 
 A `prompt.yaml` describes the task and its labels, and what to generate; templates turn it into the
-prompts. The prompt is rendered for every sample, so samples vary. NER example:
+prompts. The prompt is rendered for every sample, so samples vary. Only English is supported for
+now. NER example:
 
 ```yaml
 task: ner
@@ -56,7 +57,6 @@ domain:           # text or list (one picked per sample), also for tone and leng
   - "headphone product descriptions"
 tone: "concise and factual"
 length: "2-3 sentences"
-language: "en"    # optional, default: "en"
 temperature: 0.7  # optional, default: provider default
 constraints:      # optional
   - "Use real, existing brands and model names"
@@ -76,7 +76,7 @@ Keep everything for one model in one folder (the examples use this layout):
 my-project/
   llm.yaml          # LLM settings
   prompt.yaml       # task, labels, domain, ...
-  reference.spacy   # real texts to evaluate on
+  reference.spacy   # realistic texts to evaluate on
   train.cfg         # optional spaCy training config
   data/             # data.spacy, clean.spacy, splits/{train,dev}.spacy
   reports/          # validation and evaluation reports
@@ -88,10 +88,11 @@ commands detect it from the data.
 
 ## Usage
 
-The model is trained on generated data and evaluated on a **reference set** of real texts: generated
-test data comes from the same LLM as the training data and hides how the model does on real texts.
+The model is trained on generated data and evaluated on a **reference set** of realistic texts:
+generated test data comes from the same LLM as the training data and hides how the model does on
+realistic texts.
 
-**1. Reference set**: annotate 50-100 real texts, e.g. with an annotation tool, and save them as a
+**1. Reference set**: annotate 50-100 realistic texts, e.g. with an annotation tool, and save them as a
 `.spacy` file. Never train on it. The NER example comes with one, `examples/ner/reference.spacy`.
 
 **2. Generate** training data. The rendered prompts of one sample are saved next to the output for review.

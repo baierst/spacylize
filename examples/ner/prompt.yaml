@@ -51,7 +51,6 @@ length:
   - "1 sentence"
   - "2-3 sentences"
   - "1-2 short paragraphs"
-language: "en"
 temperature: 1.0
 
 # Quality controls
@@ -64,7 +63,7 @@ constraints:
   - "Do not annotate words that just name an attribute (e.g. \"storage\", \"size\")"
   - "Write sizes in different ways, also with the inch sign (e.g. 14\", 6.7\")"
 
-# Few-shot examples. Cover the formats of real texts:
+# Few-shot examples. Cover the formats of realistic texts:
 # sentences, listing titles, spec lists and short marketplace posts.
 examples:
   - text: "The [Sony](BRAND) [WH-1000XM5](MODEL) [wireless headphones](PRODUCT_TYPE) come in [Silver](COLOR) with a soft [synthetic leather](MATERIAL) headband."

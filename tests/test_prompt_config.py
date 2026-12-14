@@ -25,7 +25,6 @@ def test_ner_structured_config_valid():
         domain="news articles",
         tone="professional",
         length="2-3 sentences",
-        language="en",
         temperature=0.7,
         constraints=["Be realistic"],
         examples=[NERExample(text="[John](PERSON) works at [OpenAI](ORG).")],
@@ -59,7 +58,6 @@ def test_textcat_structured_config_valid():
         domain="product descriptions",
         tone="marketing",
         length="2-3 sentences",
-        language="en",
         temperature=0.8,
         constraints=["Use brand names"],
         examples=[TextCatExample(text="A wireless keyboard.", category="Electronics")],
@@ -93,7 +91,6 @@ entities:
 domain: "news articles"
 tone: "professional"
 length: "2-3 sentences"
-language: "en"
 temperature: 0.7
 constraints:
   - "Be realistic"
@@ -128,7 +125,6 @@ categories:
 domain: "product descriptions"
 tone: "marketing"
 length: "2-3 sentences"
-language: "en"
 temperature: 0.8
 """
     )

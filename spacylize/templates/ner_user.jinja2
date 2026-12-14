@@ -2,9 +2,6 @@ Generate ONE realistic text sample in the domain: {{ domain }}
 
 Style: {{ tone }}
 Length: {{ length }}
-{% if language != "en" %}
-Language: {{ language }}
-{% endif %}
 
 Entity labels:
 {% for entity in entities %}

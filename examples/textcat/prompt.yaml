@@ -20,7 +20,6 @@ length:
   - "1 sentence"
   - "2-3 sentences"
   - "a short paragraph"
-language: "en"
 
 # Quality controls
 constraints:

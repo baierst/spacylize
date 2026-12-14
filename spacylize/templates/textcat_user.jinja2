@@ -1,9 +1,6 @@
 Generate ONE realistic text sample in the domain: {{ domain }}
 
 Length: {{ length }}
-{% if language != "en" %}
-Language: {{ language }}
-{% endif %}
 
 Classify it into exactly ONE category:
 {% for category in categories %}
