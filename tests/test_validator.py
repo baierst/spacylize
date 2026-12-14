@@ -114,3 +114,25 @@ def test_validator_textcat_dashboard_escapes_html(tmp_path: Path):
     assert "<script>alert" not in html
     report = json.loads((output_folder / "textcat_report.json").read_text())
     assert report["quality"]["labels"] == {"no_category": 0, "multiple_categories": 0}
+
+
+def test_documents_with_selects_documents_by_issue(tmp_path: Path):
+    texts = [
+        "A fast laptop.",
+        "A fast laptop!",  # duplicate of the first
+        "Fresh [bread](FOOD) daily.",  # leftover markup
+        "A warm coat.",
+    ]
+    validator = DataValidator(create_textcat_docbin(tmp_path, texts), tmp_path)
+    with pytest.raises(RuntimeError, match="Call run"):
+        validator.documents_with_issues()
+    validator.run()
+
+    assert validator.issues == {1: ["duplicate"], 2: ["leftover markup"]}
+    assert validator.documents_with_issues({"duplicate"}) == {1}
+    assert validator.documents_with_issues({"duplicate", "leftover markup"}) == {1, 2}
+    assert validator.documents_with_issues({"off-topic"}) == set()
+    assert validator.documents_with_issues() == {1, 2}
+
+    with pytest.raises(ValueError, match="Unknown issues: offtopic"):
+        validator.documents_with_issues({"offtopic"})

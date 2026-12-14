@@ -173,6 +173,16 @@ def duplicate_ids(texts: list[str]) -> set[int]:
     return ids
 
 
+# Issues that find_issues can report for a document
+ISSUES = (
+    "duplicate",
+    "off-topic",
+    "label conflict",
+    "unknown label",
+    "leftover markup",
+)
+
+
 def find_issues(
     docs: list[Doc], task: str, labels: list[str] | None = None
 ) -> dict[int, list[str]]:

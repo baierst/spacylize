@@ -186,7 +186,58 @@ Optional: `--output-folder` (default `reports`).
 show what to fix. Then generate, train and evaluate again. Do only a few rounds, so the model is not tuned
 to the reference set.
 
+## Python API
+
+Every command is a class you can use from Python. Configure it when creating it, call `run()`, which returns
+the files it wrote, and read the results from the object afterwards:
+
+```python
+from pathlib import Path
+
+from spacylize import (
+    DataCleaner,
+    DataGenerator,
+    DataSplitter,
+    DataValidator,
+    ModelEvaluator,
+    ModelTrainer,
+)
+
+project = Path("my-project")
+prompt = project / "prompt.yaml"
+
+data = DataGenerator(
+    project / "llm.yaml", prompt, 200, project / "data/data.spacy"
+).run()
+
+validator = DataValidator(data, project / "reports", prompt)
+validator.run()
+clean = DataCleaner(
+    data, validator.documents_with_issues(), project / "data/clean.spacy"
+).run()
+
+splits = DataSplitter(clean, {"train": 0.8, "dev": 0.2}, project / "data/splits").run()
+model = ModelTrainer(splits["train"], splits["dev"], project / "model").run()
+
+evaluator = ModelEvaluator(model, project / "reference.spacy", project / "reports")
+evaluator.run()
+print(evaluator.weak_labels, evaluator.errors)
+```
+
+| Class | `run()` returns | Results on the object |
+|---|---|---|
+| `DataGenerator` | the dataset | |
+| `DataValidator` | the reports (`json`, `png`, `html`) | `issues`, `documents_with_issues()` |
+| `DataCleaner` | the cleaned dataset | `removed`, `total` |
+| `DataSplitter` | a dataset per set name | `counts` |
+| `ModelTrainer` | the best model | `scores`, `main_score`, `task` |
+| `ModelEvaluator` | the report | `scores`, `support`, `errors`, `weak_labels` |
+
+`documents_with_issues()` without arguments selects every document with an issue; pass issue names to select
+only some, e.g. `{"duplicate", "off-topic"}`. A complete script: [Python API example](examples/python_api/README.md).
+
 ## More examples
 
 - [NER: product attributes from e-commerce descriptions](examples/ner/README.md)
 - [Text classification: product categories](examples/textcat/README.md)
+- [Python API: the NER example in one script](examples/python_api/README.md)

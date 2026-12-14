@@ -11,7 +11,7 @@ pipeline is trained on it.
 - **Simple CLI** – every step of the workflow is a single `spacylize` command.
 - **Python API** – every CLI step is also available as a public function, so the full workflow can be scripted with spacylize as a library.
 
-**Legend:** ✅ done · 🚧 in progress / partial · 📋 planned
+**Legend:** ✅ done · 📋 planned
 
 ---
 
@@ -36,5 +36,5 @@ pipeline is trained on it.
 - ✅ Evaluation with per-label metrics
 - ✅ Feedback loop: evaluation on a reference set points to weak labels and their errors, to improve the prompt config
 - ✅ Reference set of realistic texts for the NER example (labelled, checked by hand)
-- 📋 Documentation for the CLI and the Python library, with a realistic end-to-end example
+- ✅ Python API documentation, with an example script
 - 📋 Release on PyPI
