@@ -136,3 +136,26 @@ def test_documents_with_selects_documents_by_issue(tmp_path: Path):
 
     with pytest.raises(ValueError, match="Unknown issues: offtopic"):
         validator.documents_with_issues({"offtopic"})
+
+
+def test_validator_checks_length_from_prompt_config(tmp_path: Path):
+    config = tmp_path / "prompt.yaml"
+    config.write_text(
+        """task: textcat
+categories:
+  - {name: A, description: first}
+  - {name: B, description: second}
+domain: products
+tone: neutral
+length: 1 sentence
+"""
+    )
+    texts = ["A fast laptop.", "A warm coat. It is red. It is long."]
+    validator = DataValidator(
+        create_textcat_docbin(tmp_path, texts), tmp_path, prompt_config_path=config
+    )
+    validator.run()
+
+    assert validator.documents_with_issues({"too long"}) == {1}
+    report = json.loads(validator.json_path.read_text())
+    assert report["quality"]["length_check"]["too_long"] == [1]

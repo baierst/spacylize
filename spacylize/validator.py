@@ -52,7 +52,8 @@ class DataValidator:
             dataset_path: Path to the SpaCy dataset file (.spacy) to validate.
             output_folder: Directory where validation reports will be saved.
             prompt_config_path: Optional prompt config. If given, the dataset labels
-                are checked against the configured labels.
+                are checked against the configured labels, and the document
+                lengths against the configured length.
 
         Raises:
             ValueError: If the task cannot be detected.
@@ -62,8 +63,12 @@ class DataValidator:
         self.nlp = spacy.blank("en")
 
         self.labels = None
+        self.lengths = None
         if prompt_config_path is not None:
-            self.labels = load_structured_config(prompt_config_path).labels
+            config = load_structured_config(prompt_config_path)
+            self.labels = config.labels
+            length = config.length
+            self.lengths = [length] if isinstance(length, str) else length
 
         self.task = analysis.detect_task(self._load_docs())
         logger.info(f"Detected task type: {self.task}")
@@ -268,7 +273,16 @@ class DataValidator:
             report["quality"]["label_check"] = analysis.check_labels(
                 docs, self.task, self.labels
             )
-        self.issues = analysis.find_issues(docs, self.task, self.labels)
+        if self.lengths is not None:
+            length_check = analysis.check_length(docs, self.lengths)
+            report["quality"]["length_check"] = length_check
+            if length_check["not_understood"]:
+                logger.warning(
+                    "Length not checked, cannot read: "
+                    f"{', '.join(length_check['not_understood'])}. "
+                    'Use e.g. "2-3 sentences", "1 paragraph" or "20-40 words".'
+                )
+        self.issues = analysis.find_issues(docs, self.task, self.labels, self.lengths)
         report["issues"] = self.issues
 
         self._write_json(report)

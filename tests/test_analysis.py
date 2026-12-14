@@ -97,6 +97,48 @@ def test_find_issues_runs_each_check():
     }
 
 
+def test_parse_length():
+    assert analysis.parse_length("2-3 sentences") == (2, 3, "sentence")
+    assert analysis.parse_length("1 sentence") == (1, 1, "sentence")
+    assert analysis.parse_length("1-2 short paragraphs") == (1, 2, "paragraph")
+    assert analysis.parse_length("a short paragraph") == (1, 1, "paragraph")
+    assert analysis.parse_length("about 20 to 40 words") == (20, 40, "word")
+    assert analysis.parse_length("short") is None
+
+
+def test_check_length_flags_clearly_too_short_and_too_long():
+    docs = [
+        nlp("One sentence."),
+        nlp("One. Two. Three. Four."),
+        nlp("One. Two. Three. Four. Five. Six. Seven."),
+    ]
+
+    # Twice the maximum is still fine
+    assert analysis.check_length(docs, ["2-3 sentences"])["too_long"] == [2]
+    assert analysis.check_length(docs, ["1 sentence"])["too_long"] == [1, 2]
+    # A document is fine if it fits any of the lengths
+    found = analysis.check_length(docs, ["1 sentence", "6 sentences"])
+    assert found["too_short"] == found["too_long"] == []
+    assert analysis.check_length(docs, ["20-30 words"])["too_short"] == [0, 1, 2]
+
+
+def test_check_length_skips_lengths_it_cannot_read():
+    docs = [nlp("One. Two. Three. Four.")]
+
+    found = analysis.check_length(docs, ["1 sentence", "short"])
+
+    assert found["not_understood"] == ["short"]
+    assert found["too_long"] == []
+
+
+def test_find_issues_checks_length():
+    docs = [nlp("Apple makes phones."), nlp("One. Two. Three.")]
+
+    issues = analysis.find_issues(docs, "textcat", lengths=["1 sentence"])
+
+    assert issues == {1: ["too long"]}
+
+
 def test_detect_task():
     nlp = spacy.blank("en")
     ner_doc = nlp.make_doc("Buy an Apple phone.")

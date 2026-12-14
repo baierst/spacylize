@@ -1,13 +1,14 @@
 """Dataset analysis helpers used by the validator.
 
 Provides duplicate detection, diversity metrics, label quality checks, the topic
-check and the per-document issues shown in the report.
+check, the length check and the per-document issues shown in the report.
 """
 
 import re
 from collections import Counter, defaultdict
 from itertools import pairwise
 
+import spacy
 from spacy.tokens import Doc
 
 
@@ -173,6 +174,75 @@ def duplicate_ids(texts: list[str]) -> set[int]:
     return ids
 
 
+# A document is too short below half the expected minimum, and too long above
+# twice the expected maximum
+LENGTH_TOLERANCE = 2
+
+
+def parse_length(length: str) -> tuple[int, int, str] | None:
+    """Read the expected length of a prompt config, e.g. "2-3 sentences".
+
+    Args:
+        length: A number or a range, with the unit sentences, paragraphs or
+            words. "a" and "one" count as 1, e.g. "a short paragraph".
+
+    Returns:
+        tuple: Minimum, maximum and unit ('sentence', 'paragraph' or 'word'),
+        or None if the text cannot be read.
+    """
+    unit = r"\b[^\d]*?\b(sentence|paragraph|word)s?\b"
+    text = length.lower()
+    match = re.search(r"(\d+)(?:\s*(?:-|–|to)\s*(\d+))?" + unit, text)
+    if match:
+        low = int(match[1])
+        return low, int(match[2] or low), match[3]
+    match = re.search(r"\b(?:an?|one)" + unit, text)
+    return (1, 1, match[1]) if match else None
+
+
+def check_length(docs: list[Doc], lengths: list[str]) -> dict:
+    """Compare the length of each document with the configured lengths.
+
+    A document is fine if it fits any of the configured lengths, within
+    ``LENGTH_TOLERANCE``. Nothing is checked if a length cannot be read.
+
+    Args:
+        docs: List of spaCy Doc objects.
+        lengths: Configured lengths, see :func:`parse_length`.
+
+    Returns:
+        dict: 'expected' as the configured lengths, 'not_understood' as the
+        lengths that cannot be read, and 'too_short' and 'too_long' as
+        document indices.
+    """
+    parsed = [parse_length(length) for length in lengths]
+    ranges = [r for r in parsed if r is not None]
+    result: dict = {
+        "expected": lengths,
+        "not_understood": [t for t, r in zip(lengths, parsed) if r is None],
+        "too_short": [],
+        "too_long": [],
+    }
+    if result["not_understood"] or not ranges:
+        return result
+
+    nlp = spacy.blank("en")
+    nlp.add_pipe("sentencizer")
+    for i, doc in enumerate(docs):
+        size = {
+            "sentence": len(list(nlp(doc.text).sents)),
+            "paragraph": sum(bool(line.strip()) for line in doc.text.splitlines()),
+            "word": sum(not (t.is_punct or t.is_space) for t in doc),
+        }
+        short = [size[unit] * LENGTH_TOLERANCE < low for low, _, unit in ranges]
+        long = [size[unit] > high * LENGTH_TOLERANCE for _, high, unit in ranges]
+        if all(long):
+            result["too_long"].append(i)
+        elif all(a or b for a, b in zip(short, long)):
+            result["too_short"].append(i)
+    return result
+
+
 # Issues that find_issues can report for a document
 ISSUES = (
     "duplicate",
@@ -180,11 +250,16 @@ ISSUES = (
     "label conflict",
     "unknown label",
     "leftover markup",
+    "too short",
+    "too long",
 )
 
 
 def find_issues(
-    docs: list[Doc], task: str, labels: list[str] | None = None
+    docs: list[Doc],
+    task: str,
+    labels: list[str] | None = None,
+    lengths: list[str] | None = None,
 ) -> dict[int, list[str]]:
     """Run the validator checks on each document.
 
@@ -192,6 +267,8 @@ def find_issues(
         docs: List of spaCy Doc objects.
         task: 'ner' or 'textcat'.
         labels: Optional configured labels, to find unknown labels.
+        lengths: Optional configured lengths, to find too short and too long
+            documents.
 
     Returns:
         dict: Document index -> list of issues, only for documents with issues.
@@ -215,4 +292,10 @@ def find_issues(
                 issues[i].append("unknown label")
         if "[" in doc.text:
             issues[i].append("leftover markup")
+    if lengths is not None:
+        found = check_length(docs, lengths)
+        for i in found["too_short"]:
+            issues[i].append("too short")
+        for i in found["too_long"]:
+            issues[i].append("too long")
     return dict(sorted(issues.items()))
