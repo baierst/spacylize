@@ -34,6 +34,8 @@ class DataValidator:
         json_path: Path where JSON report will be saved.
         png_path: Path where visualization plots will be saved.
         html_path: Path where the HTML dashboard will be saved.
+        issues: Issues per document index (see ``analysis.ISSUES``), only for
+            documents with issues, filled by :meth:`run`.
     """
 
     def __init__(
@@ -70,6 +72,8 @@ class DataValidator:
         self.json_path = self.output_folder / f"{dataset_name}_report.json"
         self.png_path = self.output_folder / f"{dataset_name}_report.png"
         self.html_path = self.output_folder / f"{dataset_name}_report.html"
+        self.issues: dict[int, list[str]] = {}
+        self._validated = False
 
     def run(self) -> dict[str, Path]:
         """Run the validation process and generate reports.
@@ -87,7 +91,33 @@ class DataValidator:
             self._validate_ner(docs)
         else:
             self._validate_textcat(docs)
+        self._validated = True
         return {"json": self.json_path, "png": self.png_path, "html": self.html_path}
+
+    def documents_with_issues(self, issues: set[str] | None = None) -> set[int]:
+        """Indices of the documents with any of the given issues, after :meth:`run`.
+
+        The indices can be passed to ``DataCleaner`` to remove these documents.
+
+        Args:
+            issues: Issue names, see ``analysis.ISSUES``. All documents with any
+                issue if None.
+
+        Raises:
+            RuntimeError: If :meth:`run` was not called yet.
+            ValueError: If an issue name is unknown.
+        """
+        if not self._validated:
+            raise RuntimeError("Call run() first: the issues are found by run().")
+        if issues is None:
+            return set(self.issues)
+        unknown = set(issues) - set(analysis.ISSUES)
+        if unknown:
+            raise ValueError(
+                f"Unknown issues: {', '.join(sorted(unknown))}. "
+                f"Possible issues: {', '.join(analysis.ISSUES)}."
+            )
+        return {i for i, found in self.issues.items() if set(found) & set(issues)}
 
     def _validate_ner(self, docs: list[Doc]) -> None:
         """Validate NER dataset and generate reports.
@@ -238,7 +268,8 @@ class DataValidator:
             report["quality"]["label_check"] = analysis.check_labels(
                 docs, self.task, self.labels
             )
-        report["issues"] = analysis.find_issues(docs, self.task, self.labels)
+        self.issues = analysis.find_issues(docs, self.task, self.labels)
+        report["issues"] = self.issues
 
         self._write_json(report)
         write_dashboard(report, distributions, docs, self.html_path)
