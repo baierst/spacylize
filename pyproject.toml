@@ -1,14 +1,29 @@
 [project]
 name = "spacylize"
-version = "0.0.2"
+version = "0.1.0"
 description = "Distills large language models into compact spaCy models via generated, validated training data."
 authors = [
     { name = "Stephan Baier" }
 ]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.10,<3.14"
 keywords = ["spacy", "llm", "nlp", "data generation", "training", "distillation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
 
 dependencies = [
     "jinja2>=3.1.0",
@@ -27,11 +42,18 @@ dependencies = [
 # Transformer models for train --transformer (adds PyTorch)
 transformers = ["spacy-transformers>=1.3.9"]
 
+[project.urls]
+Homepage = "https://github.com/baierst/spacylize"
+Documentation = "https://baierst.github.io/spacylize/"
+Repository = "https://github.com/baierst/spacylize"
+Issues = "https://github.com/baierst/spacylize/issues"
+Changelog = "https://github.com/baierst/spacylize/blob/main/CHANGELOG.md"
+
 [project.scripts]
 spacylize = "spacylize.cli:app"
 
 [build-system]
-requires = ["setuptools>=61.0.0"]
+requires = ["setuptools>=77.0.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]

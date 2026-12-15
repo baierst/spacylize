@@ -7,15 +7,18 @@ data, spacylize validates and cleans it, and a small spaCy pipeline is trained o
 Installation
 ------------
 
-Requires Python 3.10+ and `uv <https://docs.astral.sh/uv/>`_.
+Requires Python 3.10+.
 
 .. code-block:: bash
 
-   uv sync
-   source .venv/bin/activate
+   pip install spacylize
    spacylize --help
 
-The examples use the local model ``gemma4`` via `Ollama <https://ollama.com>`_: start Ollama (the app, or
+For transformer models (``train --transformer``), install the extra, which adds PyTorch:
+``pip install "spacylize[transformers]"``.
+
+The examples are in the `GitHub repository <https://github.com/baierst/spacylize/tree/main/examples>`_; clone it
+to run them. The examples use the local model ``gemma4`` via `Ollama <https://ollama.com>`_: start Ollama (the app, or
 ``ollama serve``) and run ``ollama pull gemma4``. To use a cloud model instead, comment out the Ollama
 block in ``llm.yaml``, uncomment a cloud model and set its API key (e.g. ``ANTHROPIC_API_KEY``) in your environment or
 a ``.env`` file.
@@ -28,9 +31,7 @@ a ``.env`` file.
    max_tokens: 1024           # optional, default: 1024
    think: false               # optional; false makes gemma4 much faster
 
-For ``train --transformer``: ``uv sync --extra transformers`` (adds PyTorch).
-
-For development: ``uv sync --group dev``, then ``uv run ruff format --check .``, ``uv run ruff check .``, ``uv run mypy`` and ``uv run pytest``.
+For development, clone the repository and run ``uv sync --group dev``, then ``uv run ruff format --check .``, ``uv run ruff check .``, ``uv run mypy`` and ``uv run pytest``.
 
 Prompt configuration
 --------------------
@@ -260,6 +261,27 @@ More examples
 - `NER: product attributes from e-commerce descriptions <https://github.com/baierst/spacylize/tree/main/examples/ner>`_
 - `Text classification: product categories <https://github.com/baierst/spacylize/tree/main/examples/textcat>`_
 - `Python API: the NER example in one script <https://github.com/baierst/spacylize/tree/main/examples/python_api>`_
+
+Model licenses
+--------------
+
+Spacylize is MIT licensed, but this does not cover the models you use with it. A model trained with spacylize
+is built from the output of an LLM, and possibly from a spaCy base model or a transformer model. Before you
+use or publish a trained model, check the licenses and terms of use of:
+
+- the LLM that generated the training data: some model licenses and provider terms restrict what the output
+  may be used for, e.g. training other models or commercial use
+- the base model or transformer model you trained on, if any
+
+You are responsible for complying with these terms.
+
+Acknowledgements
+----------------
+
+This project was funded through the `NGI0 Commons Fund <https://nlnet.nl/commonsfund>`_, a fund established by
+`NLnet <https://nlnet.nl>`_ with financial support from the European Commission's
+`Next Generation Internet <https://ngi.eu>`_ programme, under the aegis of DG Communications Networks, Content
+and Technology under grant agreement No 101092990.
 
 API Reference
 =============

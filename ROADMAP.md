@@ -38,4 +38,11 @@ pipeline is trained on it.
 - ✅ Feedback loop: evaluation on a reference set points to weak labels and their errors, to improve the prompt config
 - ✅ Reference set of realistic texts for the NER example (labelled, checked by hand)
 - ✅ Python API documentation, with an example script
-- 📋 Release on PyPI
+- ✅ Release on PyPI
+
+## Phase 3 — Beyond 0.1.0
+
+- 📋 `annotate` command: LLM labels for texts the user provides, as an addition to generated texts
+- 📋 Active learning: pick the provided texts the model is least sure about, and annotate only those
+- 📋 Generation with several LLMs, mixed into one dataset for more diverse training data
+- 📋 Languages other than English

@@ -353,3 +353,10 @@ def test_generate_asks_before_overwriting(tmp_path):
 
         assert runner.invoke(app, args + ["--append"]).exit_code == 0
         assert mock_generator.call_args.kwargs["append"] is True
+
+
+def test_version():
+    result = runner.invoke(app, ["--version"])
+
+    assert result.exit_code == 0
+    assert result.output.startswith("spacylize ")
