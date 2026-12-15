@@ -6,6 +6,7 @@ using LLM-powered data generation.
 """
 
 import webbrowser
+from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated
 
@@ -25,6 +26,28 @@ app = typer.Typer(
     Spacylize: LLM-powered data generation and training for SpaCy.
     """,
 )
+
+
+def _print_version(value: bool) -> None:
+    """Print the installed version and exit (for --version)."""
+    if value:
+        typer.echo(f"spacylize {version('spacylize')}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    show_version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            help="Show the version and exit.",
+            callback=_print_version,
+            is_eager=True,
+        ),
+    ] = False,
+) -> None:
+    """Spacylize: LLM-powered data generation and training for SpaCy."""
 
 
 @app.command(

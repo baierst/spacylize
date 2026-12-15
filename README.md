@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/baierst/spacylize/actions/workflows/ci.yaml/badge.svg)](https://github.com/baierst/spacylize/actions/workflows/ci.yaml)
 [![Docs](https://github.com/baierst/spacylize/actions/workflows/docs.yaml/badge.svg)](https://baierst.github.io/spacylize)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/baierst/spacylize/blob/main/LICENSE)
 
 **Documentation:** https://baierst.github.io/spacylize
 
@@ -12,15 +12,18 @@ data, spacylize validates and cleans it, and a small spaCy pipeline is trained o
 
 ## Installation
 
-Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
+Requires Python 3.10+.
 
 ```bash
-uv sync
-source .venv/bin/activate
+pip install spacylize
 spacylize --help
 ```
 
-The examples use the local model `gemma4` via [Ollama](https://ollama.com): start Ollama (the app, or
+For transformer models (`train --transformer`), install the extra, which adds PyTorch:
+`pip install "spacylize[transformers]"`.
+
+The examples are in the [GitHub repository](https://github.com/baierst/spacylize/tree/main/examples); clone it
+to run them. The examples use the local model `gemma4` via [Ollama](https://ollama.com): start Ollama (the app, or
 `ollama serve`) and run `ollama pull gemma4`. To use a cloud model instead, comment out the Ollama
 block in `llm.yaml`, uncomment a cloud model and set its API key (e.g. `ANTHROPIC_API_KEY`) in your environment or
 a `.env` file.
@@ -33,9 +36,7 @@ max_tokens: 1024           # optional, default: 1024
 think: false               # optional; false makes gemma4 much faster
 ```
 
-For `train --transformer`: `uv sync --extra transformers` (adds PyTorch).
-
-For development: `uv sync --group dev`, then `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy` and `uv run pytest`.
+For development, clone the repository and run `uv sync --group dev`, then `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy` and `uv run pytest`.
 
 ## Prompt configuration
 
@@ -235,10 +236,29 @@ print(evaluator.weak_labels, evaluator.errors)
 | `ModelEvaluator` | the report | `scores`, `support`, `errors`, `weak_labels` |
 
 `documents_with_issues()` without arguments selects every document with an issue; pass issue names to select
-only some, e.g. `{"duplicate", "off-topic"}`. A complete script: [Python API example](examples/python_api/README.md).
+only some, e.g. `{"duplicate", "off-topic"}`. A complete script: [Python API example](https://github.com/baierst/spacylize/blob/main/examples/python_api/README.md).
 
 ## More examples
 
-- [NER: product attributes from e-commerce descriptions](examples/ner/README.md)
-- [Text classification: product categories](examples/textcat/README.md)
-- [Python API: the NER example in one script](examples/python_api/README.md)
+- [NER: product attributes from e-commerce descriptions](https://github.com/baierst/spacylize/blob/main/examples/ner/README.md)
+- [Text classification: product categories](https://github.com/baierst/spacylize/blob/main/examples/textcat/README.md)
+- [Python API: the NER example in one script](https://github.com/baierst/spacylize/blob/main/examples/python_api/README.md)
+
+## Model licenses
+
+Spacylize is MIT licensed, but this does not cover the models you use with it. A model trained with spacylize
+is built from the output of an LLM, and possibly from a spaCy base model or a transformer model. Before you
+use or publish a trained model, check the licenses and terms of use of:
+
+- the LLM that generated the training data: some model licenses and provider terms restrict what the output
+  may be used for, e.g. training other models or commercial use
+- the base model or transformer model you trained on, if any
+
+You are responsible for complying with these terms.
+
+## Acknowledgements
+
+This project was funded through the [NGI0 Commons Fund](https://nlnet.nl/commonsfund), a fund established by
+[NLnet](https://nlnet.nl) with financial support from the European Commission's
+[Next Generation Internet](https://ngi.eu) programme, under the aegis of DG Communications Networks, Content
+and Technology under grant agreement No 101092990.
