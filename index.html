@@ -46,6 +46,7 @@
 <li class="toctree-l1"><a class="reference internal" href="api/cli.html">Command Line Interface</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.generate_data"><code class="docutils literal notranslate"><span class="pre">generate_data()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.annotate_data"><code class="docutils literal notranslate"><span class="pre">annotate_data()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.validate_dataset"><code class="docutils literal notranslate"><span class="pre">validate_dataset()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.clean"><code class="docutils literal notranslate"><span class="pre">clean()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.split_dataset"><code class="docutils literal notranslate"><span class="pre">split_dataset()</span></code></a></li>
@@ -86,6 +87,15 @@
 <li class="toctree-l2"><a class="reference internal" href="api/generator.html#spacylize.generator.DataGenerator"><code class="docutils literal notranslate"><span class="pre">DataGenerator</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="api/generator.html#spacylize.generator.DataGenerator.__init__"><code class="docutils literal notranslate"><span class="pre">DataGenerator.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="api/generator.html#spacylize.generator.DataGenerator.run"><code class="docutils literal notranslate"><span class="pre">DataGenerator.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/annotator.html">Data Annotation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/annotator.html#spacylize.annotator.DataAnnotator"><code class="docutils literal notranslate"><span class="pre">DataAnnotator</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="api/annotator.html#spacylize.annotator.DataAnnotator.skipped"><code class="docutils literal notranslate"><span class="pre">DataAnnotator.skipped</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/annotator.html#spacylize.annotator.DataAnnotator.__init__"><code class="docutils literal notranslate"><span class="pre">DataAnnotator.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="api/annotator.html#spacylize.annotator.DataAnnotator.run"><code class="docutils literal notranslate"><span class="pre">DataAnnotator.run()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -403,16 +413,27 @@ now. NER example:</p>
   model/            # training output
 </pre></div>
 </div>
-<p>The task (<code class="docutils literal notranslate"><span class="pre">ner</span></code> or <code class="docutils literal notranslate"><span class="pre">textcat</span></code>) is set once, in <code class="docutils literal notranslate"><span class="pre">prompt.yaml</span></code>. <code class="docutils literal notranslate"><span class="pre">generate</span></code> reads it from there; the other
-commands detect it from the data.</p>
+<p>The task (<code class="docutils literal notranslate"><span class="pre">ner</span></code> or <code class="docutils literal notranslate"><span class="pre">textcat</span></code>) is set once, in <code class="docutils literal notranslate"><span class="pre">prompt.yaml</span></code>. <code class="docutils literal notranslate"><span class="pre">generate</span></code> and <code class="docutils literal notranslate"><span class="pre">annotate</span></code> read it from
+there; the other commands detect it from the data.</p>
 </section>
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h2>
 <p>The model is trained on generated data and evaluated on a <strong>reference set</strong> of realistic texts:
 generated test data comes from the same LLM as the training data and hides how the model does on
 realistic texts.</p>
-<p><strong>1. Reference set</strong>: annotate 50-100 realistic texts, e.g. with an annotation tool, and save them as a
-<code class="docutils literal notranslate"><span class="pre">.spacy</span></code> file. Never train on it. The NER example comes with one, <code class="docutils literal notranslate"><span class="pre">examples/ner/reference.spacy</span></code>.</p>
+<p><strong>1. Reference set</strong>: annotate 50-100 realistic texts and save them as a <code class="docutils literal notranslate"><span class="pre">.spacy</span></code> file. Never train on it.
+The NER example comes with one, <code class="docutils literal notranslate"><span class="pre">examples/ner/reference.spacy</span></code>. To let an LLM do the labelling, put the
+texts in a <code class="docutils literal notranslate"><span class="pre">.txt</span></code> file, one per line:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>annotate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--input<span class="w"> </span>my_texts.txt<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--llm-config-path<span class="w"> </span>examples/ner/llm.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--prompt-config-path<span class="w"> </span>examples/ner/prompt.yaml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output-path<span class="w"> </span>my_reference.spacy
+</pre></div>
+</div>
+<p>Texts the LLM could not annotate are skipped and listed. Check the labels with <code class="docutils literal notranslate"><span class="pre">validate</span></code> and remove wrong
+documents with <code class="docutils literal notranslate"><span class="pre">clean</span></code>. Ideally use a stronger model than for <code class="docutils literal notranslate"><span class="pre">generate</span></code>.</p>
+<p>Optional: <code class="docutils literal notranslate"><span class="pre">--output-path</span></code> (default <code class="docutils literal notranslate"><span class="pre">data/annotated.spacy</span></code>).</p>
 <p><strong>2. Generate</strong> training data. The rendered prompts of one sample are saved next to the output for review.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>spacylize<span class="w"> </span>generate<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--llm-config-path<span class="w"> </span>examples/ner/llm.yaml<span class="w"> </span><span class="se">\</span>
@@ -535,23 +556,27 @@ the files it wrote, and read the results from the object afterwards:</p>
 <td><p>the dataset</p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataAnnotator</span></code></p></td>
+<td><p>the annotated dataset</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">skipped</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DataValidator</span></code></p></td>
 <td><p>the reports (<code class="docutils literal notranslate"><span class="pre">json</span></code>, <code class="docutils literal notranslate"><span class="pre">png</span></code>, <code class="docutils literal notranslate"><span class="pre">html</span></code>)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">issues</span></code>, <code class="docutils literal notranslate"><span class="pre">documents_with_issues()</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataCleaner</span></code></p></td>
 <td><p>the cleaned dataset</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">removed</span></code>, <code class="docutils literal notranslate"><span class="pre">total</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DataSplitter</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DataSplitter</span></code></p></td>
 <td><p>a dataset per set name</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">counts</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ModelTrainer</span></code></p></td>
 <td><p>the best model</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scores</span></code>, <code class="docutils literal notranslate"><span class="pre">main_score</span></code>, <code class="docutils literal notranslate"><span class="pre">task</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ModelEvaluator</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ModelEvaluator</span></code></p></td>
 <td><p>the report</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">scores</span></code>, <code class="docutils literal notranslate"><span class="pre">support</span></code>, <code class="docutils literal notranslate"><span class="pre">errors</span></code>, <code class="docutils literal notranslate"><span class="pre">weak_labels</span></code></p></td>
 </tr>
@@ -596,6 +621,7 @@ and Technology under grant agreement No 101092990.</p>
 <li class="toctree-l1"><a class="reference internal" href="api/cli.html">Command Line Interface</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.main"><code class="docutils literal notranslate"><span class="pre">main()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.generate_data"><code class="docutils literal notranslate"><span class="pre">generate_data()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.annotate_data"><code class="docutils literal notranslate"><span class="pre">annotate_data()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.validate_dataset"><code class="docutils literal notranslate"><span class="pre">validate_dataset()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.clean"><code class="docutils literal notranslate"><span class="pre">clean()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/cli.html#spacylize.cli.split_dataset"><code class="docutils literal notranslate"><span class="pre">split_dataset()</span></code></a></li>
@@ -612,6 +638,10 @@ and Technology under grant agreement No 101092990.</p>
 <li class="toctree-l2"><a class="reference internal" href="api/generator.html#spacylize.generator.TextCatDocumentBuilder"><code class="docutils literal notranslate"><span class="pre">TextCatDocumentBuilder</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generator.html#spacylize.generator.TaskHandler"><code class="docutils literal notranslate"><span class="pre">TaskHandler</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/generator.html#spacylize.generator.DataGenerator"><code class="docutils literal notranslate"><span class="pre">DataGenerator</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="api/annotator.html">Data Annotation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="api/annotator.html#spacylize.annotator.DataAnnotator"><code class="docutils literal notranslate"><span class="pre">DataAnnotator</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="api/validator.html">Data Validation</a><ul>
