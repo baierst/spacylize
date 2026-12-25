@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `annotate`: an LLM labels texts you provide (a `.txt` file, one per line), e.g. for a reference set
+
 ## 0.1.0
 
 First release on PyPI.

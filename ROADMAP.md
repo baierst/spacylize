@@ -42,7 +42,7 @@ pipeline is trained on it.
 
 ## Phase 3 — Beyond 0.1.0
 
-- 📋 `annotate` command: LLM labels for texts the user provides, as an addition to generated texts
+- ✅ `annotate` command: LLM labels for texts the user provides, as an addition to generated texts
 - 📋 Active learning: pick the provided texts the model is least sure about, and annotate only those
 - 📋 Generation with several LLMs, mixed into one dataset for more diverse training data
 - 📋 Languages other than English

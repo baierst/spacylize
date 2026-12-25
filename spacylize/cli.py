@@ -13,6 +13,7 @@ from typing import Annotated
 import typer
 from thinc.util import gpu_is_available
 
+from spacylize.annotator import DataAnnotator
 from spacylize.cleaner import DataCleaner
 from spacylize.evaluator import MIN_SUPPORT, WEAK_MARGIN, ModelEvaluator
 from spacylize.generator import DataGenerator
@@ -123,6 +124,63 @@ def generate_data(
             append=append,
         )
         generator.run()
+    except Exception as e:
+        typer.echo(f"[Error] {e}")
+        raise typer.Exit(code=1)
+
+
+@app.command(
+    name="annotate",
+    help="Annotate provided texts with an LLM, e.g. for a reference set.",
+)
+def annotate_data(
+    input_path: Annotated[
+        Path,
+        typer.Option(
+            "--input",
+            "-i",
+            help="Text file (.txt) with one text per line.",
+            exists=True,
+            dir_okay=False,
+        ),
+    ],
+    llm_config_path: Annotated[
+        Path,
+        typer.Option(
+            "--llm-config-path",
+            help="Path to the LLM configuration YAML file.",
+        ),
+    ],
+    prompt_config_path: Annotated[
+        Path,
+        typer.Option(
+            "--prompt-config-path",
+            help="Prompt configuration YAML file with the task and labels.",
+        ),
+    ],
+    output_path: Annotated[
+        Path,
+        typer.Option(
+            "--output-path",
+            "-o",
+            help="Where to write the annotated data (.spacy).",
+        ),
+    ] = Path("data/annotated.spacy"),
+) -> None:
+    """
+    Annotates texts with an LLM; check the result before using it.
+    """
+    if output_path.exists():
+        typer.confirm(f"Are you sure you want to overwrite {output_path}?", abort=True)
+    try:
+        annotator = DataAnnotator(
+            llm_config_path, prompt_config_path, input_path, output_path
+        )
+        annotator.run()
+        typer.echo(f"Annotated data: {output_path}")
+        for line, reason in annotator.skipped:
+            typer.echo(f"Skipped line {line}: {reason}")
+        typer.echo("Check the annotations (e.g. with validate) before using them.")
     except Exception as e:
         typer.echo(f"[Error] {e}")
         raise typer.Exit(code=1)

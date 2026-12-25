@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -360,3 +361,32 @@ def test_version():
 
     assert result.exit_code == 0
     assert result.output.startswith("spacylize ")
+
+
+def test_annotate_command(tmp_path):
+    texts = tmp_path / "texts.txt"
+    texts.write_text("Apple iPhone\n")
+    output = tmp_path / "annotated.spacy"
+
+    with patch("spacylize.cli.DataAnnotator") as annotator_cls:
+        annotator_cls.return_value.skipped = [(2, "the LLM changed the text")]
+        result = runner.invoke(
+            app,
+            [
+                "annotate",
+                "--input",
+                str(texts),
+                "--llm-config-path",
+                "llm.yaml",
+                "--prompt-config-path",
+                "prompt.yaml",
+                "--output-path",
+                str(output),
+            ],
+        )
+
+    assert result.exit_code == 0
+    annotator_cls.assert_called_once_with(
+        Path("llm.yaml"), Path("prompt.yaml"), texts, output
+    )
+    assert "Skipped line 2: the LLM changed the text" in result.output

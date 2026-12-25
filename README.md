@@ -84,8 +84,8 @@ my-project/
   model/            # training output
 ```
 
-The task (`ner` or `textcat`) is set once, in `prompt.yaml`. `generate` reads it from there; the other
-commands detect it from the data.
+The task (`ner` or `textcat`) is set once, in `prompt.yaml`. `generate` and `annotate` read it from there;
+the other commands detect it from the data.
 
 ## Usage
 
@@ -93,8 +93,22 @@ The model is trained on generated data and evaluated on a **reference set** of r
 generated test data comes from the same LLM as the training data and hides how the model does on
 realistic texts.
 
-**1. Reference set**: annotate 50-100 realistic texts, e.g. with an annotation tool, and save them as a
-`.spacy` file. Never train on it. The NER example comes with one, `examples/ner/reference.spacy`.
+**1. Reference set**: annotate 50-100 realistic texts and save them as a `.spacy` file. Never train on it.
+The NER example comes with one, `examples/ner/reference.spacy`. To let an LLM do the labelling, put the
+texts in a `.txt` file, one per line:
+
+```bash
+spacylize annotate \
+  --input my_texts.txt \
+  --llm-config-path examples/ner/llm.yaml \
+  --prompt-config-path examples/ner/prompt.yaml \
+  --output-path my_reference.spacy
+```
+
+Texts the LLM could not annotate are skipped and listed. Check the labels with `validate` and remove wrong
+documents with `clean`. Ideally use a stronger model than for `generate`.
+
+Optional: `--output-path` (default `data/annotated.spacy`).
 
 **2. Generate** training data. The rendered prompts of one sample are saved next to the output for review.
 
@@ -229,6 +243,7 @@ print(evaluator.weak_labels, evaluator.errors)
 | Class | `run()` returns | Results on the object |
 |---|---|---|
 | `DataGenerator` | the dataset | |
+| `DataAnnotator` | the annotated dataset | `skipped` |
 | `DataValidator` | the reports (`json`, `png`, `html`) | `issues`, `documents_with_issues()` |
 | `DataCleaner` | the cleaned dataset | `removed`, `total` |
 | `DataSplitter` | a dataset per set name | `counts` |
